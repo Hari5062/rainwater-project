@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: rainwater-harvesting-feasibility
+    runtime: static
+    buildCommand: cp "Rainwater Harvesting Feasibility & Awareness Tool.html" index.html
+    staticPublishPath: .
+    autoDeploy: true

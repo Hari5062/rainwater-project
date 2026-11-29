@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rainwater Harvesting Feasibility &amp; Awareness Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#071a22;--deep:#0c2a36;--rain:#6cc4e8;--moss:#9bd37e;--clay:#e0885f;--mist:#d7e9ef;--dim:#8fb0bc;--glass:rgba(7,26,34,.72);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ink);color:var(--mist);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;filter:brightness(.76) saturate(1.08)}
+main{position:relative;z-index:1}
+.auth-screen{position:fixed;inset:0;z-index:10;display:grid;place-items:safe center;overflow-y:auto;padding:1.25rem;background:linear-gradient(115deg,rgba(7,26,34,.5),rgba(7,26,34,.78));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.auth-card{width:min(100%,480px);min-height:0;max-height:calc(100vh - 2.5rem);display:block;overflow-y:auto;padding:clamp(1.5rem,5vw,2.5rem);background:rgba(7,26,34,.84);border:1px solid rgba(108,196,232,.4);border-radius:26px;box-shadow:0 28px 90px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08)}
+.auth-mark{display:inline-flex;align-items:center;gap:.5rem;color:var(--rain);font-size:.82rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.auth-mark::before{content:"";width:.65rem;height:.65rem;border-radius:50%;background:var(--moss);box-shadow:0 0 18px var(--moss)}
+.auth-card h1{font-size:clamp(2rem,7vw,3rem);margin:.8rem 0 .45rem}
+.auth-card p{margin-bottom:1.2rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1.2rem 0}
+.auth-tabs button{border:1px solid #2b5362;border-radius:12px;padding:.7rem;background:rgba(12,42,54,.8);color:var(--dim);font:600 .95rem "Instrument Sans";cursor:pointer}
+.auth-tabs button[aria-selected=true]{background:var(--rain);border-color:var(--rain);color:var(--ink)}
+.auth-card label{margin:.85rem 0 .3rem}
+.auth-card input{width:100%;background:var(--deep);color:var(--mist);border:1px solid #2b5362;border-radius:10px;padding:.75em .85em;font:inherit}
+.auth-card .btn{width:100%;margin-top:1.2rem}
+.auth-error{min-height:1.5em;margin:.7rem 0 0!important;color:#ffb4a1!important;font-size:.92rem}
+.auth-note{font-size:.78rem;color:var(--dim);margin:.9rem 0 0!important}
+.account-bar{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:.6rem;padding:.45rem .55rem .45rem .9rem;background:var(--glass);border:1px solid rgba(108,196,232,.25);border-radius:999px;color:var(--mist);font-size:.9rem;backdrop-filter:blur(14px)}
+.account-bar button{padding:.55em .9em;font-size:.85rem}
+.authenticated main{display:block}
+.authenticated .hud{display:flex}
+.authenticated .account-bar{display:flex}
+body:not(.authenticated) main,body:not(.authenticated) .hud{display:none}
+body.authenticated .auth-screen{display:none}
+section{min-height:100vh;padding:12vh 6vw;display:flex;flex-direction:column;justify-content:center}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(2.6rem,7vw,5.6rem);max-width:12ch;letter-spacing:-.02em}
+h2{font-size:clamp(1.8rem,4vw,3rem);max-width:16ch}
+p{max-width:52ch;color:var(--dim);margin:0 0 1em}
+.lead{font-size:1.2rem;color:var(--mist)}
+.btn{font:600 1rem "Instrument Sans";background:var(--rain);color:var(--ink);border:0;border-radius:999px;padding:.85em 1.6em;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--mist);border:1px solid var(--dim)}
+:focus-visible{outline:3px solid var(--moss);outline-offset:3px}
+.row{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem}
+.panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(108,196,232,.25);border-radius:20px;padding:clamp(1.1rem,2.5vw,2rem)}
+.calc{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:1.5rem;align-items:start}
+.calc .right{margin-left:auto;width:100%}
+label{display:block;font-weight:500;margin:1rem 0 .3rem}
+label small{color:var(--dim);font-weight:400}
+select,input[type=number]{width:100%;background:var(--deep);color:var(--mist);border:1px solid #2b5362;border-radius:10px;padding:.65em .8em;font:inherit}
+input[type=range]{width:100%;accent-color:var(--rain)}
+output{float:right;color:var(--rain);font-variant-numeric:tabular-nums}
+.big{font:600 clamp(2.4rem,5vw,3.6rem)/1 Fraunces,serif;color:var(--rain)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.2rem 0}
+.stat b{display:block;font:600 1.6rem Fraunces,serif;color:var(--mist)}
+.stat span{color:var(--dim);font-size:.9rem}
+.meter{height:10px;border-radius:9px;background:#14394a;overflow:hidden;margin:.5rem 0 1rem}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--clay),var(--moss));transition:width .6s}
+svg text{fill:var(--dim);font:11px "Instrument Sans"}
+.modes{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.modes button[aria-pressed=true]{background:var(--moss);color:var(--ink);border-color:var(--moss)}
+.scene-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin:1rem 0}
+.scene-control{padding:.8rem 1rem;background:rgba(12,42,54,.78);border:1px solid rgba(108,196,232,.25);border-radius:14px}
+.scene-control label{margin:0 0 .35rem}
+.scene-control select{width:100%;background:var(--deep);color:var(--mist);border:1px solid #2b5362;border-radius:10px;padding:.65em .8em;font:inherit}
+.scene-control output{float:none;color:var(--rain);font-variant-numeric:tabular-nums}
+.part-buttons{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.part-buttons button{padding:.55em .9em;font-size:.88rem}
+.part-buttons button[aria-pressed=true]{background:var(--moss);color:var(--ink);border-color:var(--moss)}
+.water-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.65rem;margin-top:1rem}
+.water-status .stat{padding:.75rem;background:rgba(12,42,54,.7);border-radius:12px}
+.water-status .stat b{font-size:1.2rem}
+.tank-meter{height:9px;margin:.45rem 0 0;background:#14394a;border-radius:9px;overflow:hidden}
+.tank-meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#2f88b5,#6cc4e8);transition:width .5s}
+.flow-hint{font-size:.85rem;color:var(--moss);min-height:1.4em;margin:.45rem 0 0}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin-top:1rem}
+.compare>div{padding:.9rem 1rem;border-radius:14px;background:rgba(12,42,54,.75);border:1px solid rgba(108,196,232,.2)}
+.compare b{display:block;font:600 1.35rem Fraunces,serif;color:var(--rain)}
+.drag-hint{font-size:.82rem;margin-top:.5rem;user-select:none;-webkit-user-select:none}
+#system{touch-action:pan-y;cursor:grab}
+#system:active{cursor:grabbing}
+#system button,#system input,#system select{cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.5rem}
+.cards .panel h3{font-size:1.25rem}
+.cards p{margin:0}
+.hud{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:5;display:flex;gap:.5rem}
+.hud button{padding:.6em 1em;font-size:.9rem}
+.note{font-size:.82rem;color:var(--dim);margin-top:1rem}
+#pledge-out{margin-top:1rem;color:var(--moss);font-weight:500;min-height:1.6em}
+@media(max-width:860px){.calc{grid-template-columns:1fr}section{padding:10vh 5vw}}
+@media(max-width:520px){.account-bar{left:.75rem;bottom:.75rem}.hud{right:.75rem!important;bottom:4.7rem!important}}
+@media(max-height:650px){.auth-card{padding:1rem}.auth-card h1{font-size:2rem;margin:.5rem 0 .35rem}.auth-card p{font-size:.92rem;margin-bottom:.65rem}.auth-tabs{margin:.65rem 0}.auth-card label{margin:.55rem 0 .2rem}.auth-card input{padding:.58em .75em}.auth-card .btn{margin-top:.7rem;padding:.7em 1.4em}.auth-note{margin-top:.6rem!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D house with rooftop rainwater harvesting system"></canvas>
+<div class="auth-screen" id="authScreen">
+  <section class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-mark">Rain / Roof / Future</div>
+    <h1 id="authTitle">A better use for every drop.</h1>
+    <p>Sign in to explore your roof’s rainwater potential and build a harvesting plan.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Account options">
+      <button type="button" id="loginTab" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="signupTab" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form id="authForm">
+      <label for="authUsername">Username</label>
+      <input id="authUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>
+      <div id="confirmField" hidden>
+        <label for="authConfirm">Confirm password</label>
+        <input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="8">
+      </div>
+      <button class="btn" id="authSubmit" type="submit">Log in</button>
+      <p class="auth-error" id="authError" role="alert"></p>
+    </form>
+    <p class="auth-note">Demo account is saved only in this browser. Use a unique password; this page has no server-side account system.</p>
+  </section>
+</div>
+<div class="account-bar" id="accountBar" aria-live="polite">
+  <span id="accountName"></span>
+  <button class="btn ghost" id="logoutBtn" type="button">Log out</button>
+</div>
+<div class="hud">
+  <button class="btn ghost" id="rainBtn" aria-pressed="true">Rain: on</button>
+  <button class="btn ghost" id="downpour">Downpour</button>
+</div>
+<main>
+<section id="top">
+  <h1>Every roof is a reservoir.</h1>
+  <p class="lead">See how much rain your roof could catch, how big a tank you need, and what it saves you. Drag the house to look around.</p>
+  <div class="row"><a href="#feasibility"><button class="btn">Check my roof</button></a><a href="#system"><button class="btn ghost">How it works</button></a></div>
+</section>
+
+<section id="feasibility">
+  <div class="calc">
+    <div class="panel">
+      <h2>Feasibility check</h2>
+      <label for="city">City <small>(annual rainfall)</small></label>
+      <select id="city"></select>
+      <label for="area">Roof area <output id="areaO"></output></label>
+      <input type="range" id="area" min="30" max="400" value="120">
+      <label for="roof">Roof type</label>
+      <select id="roof"><option value="0.9">Concrete / tiles (0.85–0.9)</option><option value="0.8">Metal sheet (0.8)</option><option value="0.6">Thatch / mud (0.6)</option></select>
+      <label for="ppl">People in household <output id="pplO"></output></label>
+      <input type="range" id="ppl" min="1" max="12" value="4">
+      <label for="use">Use harvested water for</label>
+      <select id="use"><option value="35">Garden &amp; cleaning (35 L/person/day)</option><option value="55" selected>Plus toilets &amp; laundry (55 L/person/day)</option><option value="90">Everything except drinking (90 L/person/day)</option></select>
+      <label for="tank">Tank size <output id="tankO"></output></label>
+      <input type="range" id="tank" min="1000" max="30000" step="500" value="6000">
+      <label for="price">Tanker price <small>(₹ per 1,000 L)</small></label>
+      <input type="number" id="price" value="150" min="10">
+    </div>
+    <div class="panel right">
+      <div class="big" id="score">0</div>
+      <div id="verdict" class="lead"></div>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="stats">
+        <div class="stat"><b id="yield">–</b><span>litres harvestable per year</span></div>
+        <div class="stat"><b id="met">–</b><span>of your demand met</span></div>
+        <div class="stat"><b id="save">–</b><span>saved per year</span></div>
+        <div class="stat"><b id="rec">–</b><span>tank we would recommend</span></div>
+        <div class="stat"><b id="cost">–</b><span>rough set-up cost</span></div>
+        <div class="stat"><b id="pay">–</b><span>payback</span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 520 190" width="100%" role="img" aria-label="Monthly harvest versus demand"></svg>
+      <p class="note">Bars show litres harvested each month; the line is your monthly demand. Monthly spread is an approximate pattern for each region. Costs and rainfall are estimates; get a site survey before building.</p>
+    </div>
+  </div>
+</section>
+
+<section id="system">
+  <h2>Pick a system, then look at the house.</h2>
+  <p>Rotate the model to inspect the system. Select a building or component to focus the model; the flow, tank storage and recharge are driven by your feasibility inputs.</p>
+  <div class="scene-controls">
+    <div class="scene-control"><label for="building">Building model</label><select id="building"><option value="house">House</option><option value="apartment">Apartment</option><option value="school">School</option><option value="factory">Factory</option><option value="farm">Farm</option></select></div>
+    <div class="scene-control"><label for="intensity">Rain intensity <output id="intensityO">50 mm/h</output></label><input type="range" id="intensity" min="0" max="100" value="50"></div>
+    <div class="scene-control"><label for="rotation">Model rotation <output id="rotationO">0°</output></label><input type="range" id="rotation" min="0" max="360" value="0" aria-label="Rotate the building through 360 degrees"></div>
+  </div>
+  <div class="modes" role="group" aria-label="System parts">
+    <button class="btn ghost" data-view="roof" aria-pressed="false">Catchment</button>
+    <button class="btn ghost" data-view="tank" aria-pressed="false">Storage tank</button>
+    <button class="btn ghost" data-view="pit" aria-pressed="false">Recharge pit</button>
+    <button class="btn ghost" data-view="all" aria-pressed="true">Whole house</button>
+  </div>
+  <div class="part-buttons" role="group" aria-label="Clickable system components">
+    <button class="btn ghost" data-part="roof">Roof</button><button class="btn ghost" data-part="gutter">Gutter</button><button class="btn ghost" data-part="filter">Filter</button><button class="btn ghost" data-part="pipe">Pipes</button><button class="btn ghost" data-part="tank">Tank</button><button class="btn ghost" data-part="pit">Recharge pit</button>
+  </div>
+  <p class="drag-hint">Drag across the model while this section is visible to orbit a full 360°. Use the component buttons to inspect plumbing details.</p>
+  <div class="panel" style="max-width:760px">
+    <h3 id="vt">Whole house</h3><p id="vd">Roof catches rain, the diverter sheds the first dirty flush, the filter sends clean flow to storage, and excess water recharges the aquifer.</p>
+    <p class="flow-hint" id="flowHint" role="status">The diverter routes initial runoff to waste before clean water reaches the tank.</p>
+    <div class="water-status">
+      <div class="stat"><b id="tankPercent">0%</b><span>Peak tank fill in calculator’s annual simulation</span><div class="tank-meter"><i id="tankBar"></i></div></div>
+      <div class="stat"><b id="flowRate">0 L/h</b><span>Potential roof runoff at current rain intensity</span></div>
+      <div class="stat"><b id="recharge">0 L/year</b><span>Estimated overflow to groundwater</span></div>
+    </div>
+    <div class="compare" aria-label="Before and after comparison">
+      <div><strong>Before harvesting</strong><b id="beforeCapture">0 L/year stored</b><span id="beforeDemand">0% of demand served</span></div>
+      <div><strong>With harvesting</strong><b id="afterCapture">—</b><span id="afterDemand">—</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="facts">
+  <h2>Why it matters</h2>
+  <div class="cards">
+    <div class="panel"><h3>1 mm = 1 litre per m²</h3><p>A single millimetre of rain on one square metre of roof is one litre. A 100 m² roof catches about 100,000 L from a 1,000 mm year.</p></div>
+    <div class="panel"><h3>Falling water tables</h3><p>Borewells in many Karnataka towns now go deeper every few years. A recharge pit returns surplus rain to the aquifer.</p></div>
+    <div class="panel"><h3>Cheaper than tankers</h3><p>Harvested water cuts tanker orders in summer, when prices rise and supply is thin.</p></div>
+    <div class="panel"><h3>Keep it clean</h3><p>Use a first-flush diverter and a mesh filter. Treat before drinking; use untreated rainwater for garden, toilets and laundry.</p></div>
+    <div class="panel"><h3>Myth: it only works in rainy cities</h3><p>Even 600 mm a year gives tens of thousands of litres from an ordinary roof. Storage size matters more than rainfall.</p></div>
+    <div class="panel"><h3>Maintenance checklist</h3><p>Clean gutters before the monsoon, check filters monthly in the season, and inspect the tank cover for mosquitoes.</p></div>
+  </div>
+</section>
+
+<section id="pledge">
+  <h2>Make a plan</h2>
+  <p class="lead">Pick your first step. Small starts count.</p>
+  <div class="row" id="pledges">
+    <button class="btn ghost">Clean my gutters</button><button class="btn ghost">Ask for a site survey</button><button class="btn ghost">Dig a recharge pit</button><button class="btn ghost">Install a tank</button>
+  </div>
+  <div id="pledge-out" role="status"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// ---------- browser-local demo accounts ----------
+const ACCOUNT_KEY='rainRoofAccounts';
+const AUTH_KEY='rainRoofUser';
+const HASH_ROUNDS=210000;
+let authMode='login';
+function setAuthMode(mode){
+  authMode=mode;
+  const creating=mode==='signup';
+  $('loginTab').setAttribute('aria-selected',String(!creating));
+  $('signupTab').setAttribute('aria-selected',String(creating));
+  $('confirmField').hidden=!creating;
+  $('authConfirm').required=creating;
+  $('authPassword').autocomplete=creating?'new-password':'current-password';
+  $('authSubmit').textContent=creating?'Create account':'Log in';
+  $('authError').textContent='';
+}
+function readAccounts(){
+  const stored=localStorage.getItem(ACCOUNT_KEY);
+  if(!stored)return {};
+  const accounts=JSON.parse(stored);
+  if(!accounts||typeof accounts!=='object'||Array.isArray(accounts))throw new Error('Saved account data is invalid.');
+  return accounts;
+}
+function bytesToBase64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes)))}
+async function passwordHash(password,salt){
+  if(!crypto.subtle)throw new Error('Secure password hashing is unavailable in this browser. Open the page in a modern browser over HTTPS or localhost.');
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:HASH_ROUNDS},key,256);
+}
+async function unlock(username){
+  sessionStorage.setItem(AUTH_KEY,username);
+  document.body.classList.add('authenticated');
+  $('accountName').textContent='Signed in as '+username;
+  stormStarted=performance.now();
+  $('authForm').reset();
+  window.scrollTo(0,0);
+}
+function showAuthError(message){$('authError').textContent=message}
+$('loginTab').addEventListener('click',()=>setAuthMode('login'));
+$('signupTab').addEventListener('click',()=>setAuthMode('signup'));
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  showAuthError('');
+  const username=$('authUsername').value.trim();
+  const normalized=username.toLowerCase();
+  const password=$('authPassword').value;
+  if(username.length<3){showAuthError('Username must be at least 3 characters.');return}
+  if(password.length<8){showAuthError('Password must be at least 8 characters.');return}
+  if(authMode==='signup'&&password!==$('authConfirm').value){showAuthError('The passwords do not match.');return}
+  $('authSubmit').disabled=true;
+  try{
+    const accounts=readAccounts();
+    if(authMode==='signup'){
+      if(accounts[normalized]){showAuthError('That username already exists. Try logging in instead.');return}
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const hash=await passwordHash(password,salt);
+      accounts[normalized]={username,salt:bytesToBase64(salt),hash:bytesToBase64(hash)};
+      localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+      await unlock(username);
+    }else{
+      const account=accounts[normalized];
+      if(!account||typeof account.salt!=='string'||typeof account.hash!=='string'){showAuthError('Username or password is incorrect.');return}
+      const salt=Uint8Array.from(atob(account.salt),c=>c.charCodeAt(0));
+      const actual=bytesToBase64(await passwordHash(password,salt));
+      if(actual!==account.hash){showAuthError('Username or password is incorrect.');return}
+      await unlock(account.username);
+    }
+  }catch(error){
+    showAuthError(error instanceof Error?error.message:'Unable to access saved accounts in this browser.');
+  }finally{$('authSubmit').disabled=false}
+});
+$('logoutBtn').addEventListener('click',()=>{
+  sessionStorage.removeItem(AUTH_KEY);
+  document.body.classList.remove('authenticated');
+  $('authUsername').value='';
+  $('authPassword').value='';
+  setAuthMode('login');
+});
+try{
+  const signedIn=sessionStorage.getItem(AUTH_KEY);
+  if(signedIn){document.body.classList.add('authenticated');$('accountName').textContent='Signed in as '+signedIn}
+}catch(error){showAuthError(error instanceof Error?error.message:'Unable to restore this browser session.')}
+// ---------- data ----------
+// mm/year, monthly shape (Jan..Dec, sums to 1)
+const SH={sw:[.0,.0,.01,.03,.06,.2,.3,.22,.12,.05,.01,0],inl:[.0,.01,.02,.06,.15,.09,.09,.12,.2,.19,.06,.01],ne:[.03,.01,.01,.02,.04,.05,.07,.09,.1,.3,.22,.06],mum:[0,0,0,0,.01,.22,.38,.25,.11,.03,0,0]};
+const CITIES=[["Arsikere",650,"inl"],["Bengaluru",970,"inl"],["Mysuru",785,"inl"],["Hubballi",840,"inl"],["Mangaluru",3500,"sw"],["Chennai",1400,"ne"],["Mumbai",2400,"mum"],["Delhi",790,"mum"],["Hyderabad",800,"inl"]];
+CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0]+" – "+c[1]+" mm";$('city').appendChild(o)});
+const M=["J","F","M","A","M","J","J","A","S","O","N","D"],DM=[31,28,31,30,31,30,31,31,30,31,30,31];
+const fmt=n=>n>=1e5?(n/1e5).toFixed(1)+" lakh L":Math.round(n).toLocaleString("en-IN")+" L";
+const rs=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+let fill=0,target=0,areaScale=1,calculatedTankLevel=0,calculatedOverflow=0;
+function calc(){
+  const [,mm,sh]=CITIES[$('city').value],A=+$('area').value,C=+$('roof').value,P=+$('ppl').value,U=+$('use').value,T=+$('tank').value,price=+$('price').value;
+  $('areaO').textContent=A+" m²";$('pplO').textContent=P;$('tankO').textContent=T.toLocaleString("en-IN")+" L";
+  const yr=A*mm*C, dem=P*U*365;
+  // monthly tank simulation (two passes so tank carries over a year)
+  let lvl=0,peakLvl=0,served=0,overflow=0,sim=[];
+  for(let pass=0;pass<2;pass++){served=0;peakLvl=0;overflow=0;sim=[];
+    for(let m=0;m<12;m++){const inflow=yr*SH[sh][m],d=P*U*DM[m];
+      const available=lvl+inflow;overflow+=Math.max(0,available-T);lvl=Math.min(T,available);peakLvl=Math.max(peakLvl,lvl);const s=Math.min(lvl,d);lvl-=s;served+=s;sim.push([inflow,d,lvl]);}}
+  const met=served/dem, save=served/1000*price;
+  // recommended tank: covers the longest dry stretch up to what's harvestable
+  const dryMonths=SH[sh].filter(x=>x<.03).length;
+  const rec=Math.min(Math.max(1000,Math.round(Math.min(yr*.45,P*U*30*Math.max(2,dryMonths*.7))/500)*500),30000);
+  const cost=15000+T*7+A*40, pay=save>0?cost/save:Infinity;
+  const score=Math.round(Math.min(100,met*70+Math.min(1,yr/dem)*20+(mm>600?10:mm/60)));
+  $('score').textContent=score+"/100";$('bar').style.width=score+"%";
+  $('verdict').textContent=score>=75?"Strong case. Your roof can carry a large share of your water use.":score>=50?"Worth doing. A bigger tank or larger catchment would help.":"Limited. Pair it with a recharge pit and low-flow fixtures.";
+  $('yield').textContent=fmt(yr);$('met').textContent=Math.round(met*100)+"%";$('save').textContent=rs(save);$('rec').textContent=fmt(rec);$('cost').textContent=rs(cost);
+  $('pay').textContent=isFinite(pay)?(pay<1?"under 1 year":pay.toFixed(1)+" years"):"–";
+  // chart
+  const mx=Math.max(...sim.map(s=>s[0]),...sim.map(s=>s[1]),1);let g="";
+  sim.forEach((s,i)=>{const h=s[0]/mx*140,x=14+i*42;g+=`<rect x="${x}" y="${160-h}" width="28" height="${h}" rx="4" fill="#6cc4e8"/><text x="${x+14}" y="178" text-anchor="middle">${M[i]}</text>`});
+  const dl=sim.map((s,i)=>`${28+i*42},${160-s[1]/mx*140}`).join(" ");
+  g+=`<polyline points="${dl}" fill="none" stroke="#e0885f" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  $('chart').innerHTML=g;
+  calculatedTankLevel=peakLvl;calculatedOverflow=overflow;
+  target=Math.max(0,Math.min(1,peakLvl/T));areaScale=.7+A/400*.9;
+  $('tankPercent').textContent=Math.round(target*100)+"%";$('tankBar').style.width=(target*100)+"%";
+  $('flowRate').textContent=Math.round(A*C*+$('intensity').value).toLocaleString("en-IN")+" L/h";
+  $('recharge').textContent=fmt(overflow);
+  $('beforeCapture').textContent="0 L/year stored";$('beforeDemand').textContent="0% of demand served";
+  $('afterCapture').textContent=fmt(served)+" used / year";$('afterDemand').textContent=fmt(yr)+" potential yield · "+Math.round(met*100)+" demand met";
+}
+['city','area','roof','ppl','use','tank','price'].forEach(id=>$(id).addEventListener('input',calc));
+// ---------- 3D ----------
+const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setClearColor(0x071a22,1);
+const S=new THREE.Scene();S.background=new THREE.Color(0x071a22);S.fog=new THREE.Fog(0x071a22,25,70);
+const cam=new THREE.PerspectiveCamera(45,1,.1,150);
+S.add(new THREE.HemisphereLight(0xa6c9d7,0x20291f,.58));
+const sun=new THREE.DirectionalLight(0xffe6c6,1.05);sun.position.set(-8,18,10);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.bias=-.0002;S.add(sun);
+const fillLight=new THREE.DirectionalLight(0x82c9ee,.28);fillLight.position.set(10,8,-12);S.add(fillLight);
+const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.78,metalness:.02},o));
+const roofTextures=new Map();
+function roofMaterial(baseColor,seamColor){
+  const key=baseColor+":"+seamColor;
+  if(!roofTextures.has(key)){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+    const ctx=canvas.getContext('2d');ctx.fillStyle="#"+baseColor.toString(16).padStart(6,'0');ctx.fillRect(0,0,256,256);
+    ctx.strokeStyle="#"+seamColor.toString(16).padStart(6,'0');ctx.lineWidth=3;
+    for(let row=0;row<8;row++){
+      const y=row*32;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(256,y);ctx.stroke();
+      const offset=row%2?16:0;
+      for(let x=offset;x<256;x+=32){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+32);ctx.stroke()}
+    }
+    const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,2);texture.anisotropy=R.capabilities.getMaxAnisotropy();texture.encoding=THREE.sRGBEncoding;
+    roofTextures.set(key,texture);
+  }
+  return new THREE.MeshStandardMaterial({color:0xffffff,map:roofTextures.get(key),roughness:.88});
+}
+// Ground surface and translucent cutaway layers leave the recharge route visible.
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(38,30),M_(0x304c35,{roughness:.96}));ground.rotation.x=-Math.PI/2;ground.position.y=-.03;ground.receiveShadow=true;S.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(38,4),M_(0x242c32,{roughness:.92}));road.rotation.x=-Math.PI/2;road.position.set(0,.015,10.5);road.receiveShadow=true;S.add(road);
+const sidewalkMat=M_(0xb5b3a5,{roughness:.9});
+[-1,1].forEach(side=>{
+  const walk=new THREE.Mesh(new THREE.BoxGeometry(38,.14,1.1),sidewalkMat);walk.position.set(0,.07,10.5+side*2.55);walk.receiveShadow=true;walk.castShadow=true;S.add(walk);
+});
+const laneLineMat=M_(0xe7d9a8,{roughness:.9});
+for(let x=-15;x<=15;x+=5){const dash=new THREE.Mesh(new THREE.BoxGeometry(2.2,.025,.12),laneLineMat);dash.position.set(x,.04,10.5);S.add(dash)}
+const neighborhood=new THREE.Group();S.add(neighborhood);
+function makeNeighbor(x,z,scale,color,roofColor){
+  const building=new THREE.Group();building.position.set(x,0,z);building.scale.setScalar(scale);neighborhood.add(building);
+  const width=5.2,height=3.1,depth=4.5;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),M_(color));body.position.y=height/2;body.castShadow=true;body.receiveShadow=true;building.add(body);
+  const front=depth/2+.035;
+  for(let i=0;i<2;i++){
+    const windowFrame=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.12),M_(0xe5dcca));windowFrame.position.set(i?1.1:-1.1,1.9,front);windowFrame.castShadow=true;building.add(windowFrame);
+    const glass=new THREE.Mesh(new THREE.BoxGeometry(.83,.82,.13),M_(0x94c9d6,{roughness:.24,metalness:.18,emissive:0x102e3a}));glass.position.set(i?1.1:-1.1,1.9,front+.075);building.add(glass);
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,.82,.02),M_(0xd6d0bc));mullion.position.set(i?1.1:-1.1,1.9,front+.15);building.add(mullion);
+  }
+  const door=new THREE.Mesh(new THREE.BoxGeometry(.8,1.75,.12),M_(0x604735));door.position.set(0,.88,front);building.add(door);
+  const roofSurface=roofMaterial(roofColor,0x443d36);
+  [-1,1].forEach(side=>{
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(width+.6,.2,depth/2+.32),roofSurface);
+    panel.rotation.x=side*.48;panel.position.set(0,height+.57,side*depth*.22);panel.castShadow=true;panel.receiveShadow=true;building.add(panel);
+  });
+  const ridge=new THREE.Mesh(new THREE.BoxGeometry(width+.7,.2,.2),M_(roofColor));ridge.position.y=height+1.05;ridge.castShadow=true;building.add(ridge);
+  const chimney=new THREE.Mesh(new THREE.BoxGeometry(.45,.8,.5),M_(0xb77b5f));chimney.position.set(-1.6,height+1.35,-.65);chimney.castShadow=true;building.add(chimney);
+  const porch=new THREE.Mesh(new THREE.BoxGeometry(2,.12,1.1),M_(0x8e715a));porch.position.set(0,.08,depth/2+.5);porch.castShadow=true;building.add(porch);
+  return building;
+}
+makeNeighbor(-13,-7,.88,0xd5c4a4,0x765049);
+makeNeighbor(13,-7,.92,0xb7c9b9,0x514f48);
+makeNeighbor(-13,1,.75,0xc3b7a3,0x995d48);
+makeNeighbor(13,1,.72,0xd7d0bc,0x596a70);
+[[0x8d6e4f,-.65,.75],[0x70513d,-1.7,1.1],[0x594334,-2.8,1.1]].forEach(([color,y,height])=>{
+  const layer=new THREE.Mesh(new THREE.BoxGeometry(34,.03,26),M_(color,{transparent:true,opacity:.22,depthWrite:false}));
+  layer.position.y=y;S.add(layer);
+  const cut=new THREE.Mesh(new THREE.BoxGeometry(34,height,1.5),M_(color,{transparent:true,opacity:.66,depthWrite:false}));
+  cut.position.set(0,y,12);S.add(cut);
+});
+const aq=new THREE.Mesh(new THREE.BoxGeometry(34,.8,26),M_(0x2f88b5,{transparent:true,opacity:.48,depthWrite:false}));aq.position.set(0,-3.65,0);S.add(aq);
+const aquiferSurface=new THREE.Mesh(new THREE.PlaneGeometry(33,25),M_(0x54c4e8,{transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false}));aquiferSurface.rotation.x=-Math.PI/2;aquiferSurface.position.set(0,-3.2,0);S.add(aquiferSurface);
+// Model geometry is rebuilt for the selected building type; plumbing follows the roof dimensions.
+const house=new THREE.Group();S.add(house);
+const roofG=new THREE.Group();house.add(roofG);
+const tank=new THREE.Group();S.add(tank);
+const water=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,3.3,32),M_(0x3aa7dc,{transparent:true,opacity:.85,emissive:0x0d3b55}));water.geometry.translate(0,1.65,0);tank.add(water);
+const pit=new THREE.Group();pit.position.set(11,0,3.7);S.add(pit);
+const pw=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,4,20,1,true),M_(0x8d6e63,{side:THREE.DoubleSide}));pw.position.y=-2;pit.add(pw);
+const gr=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,2,20),M_(0xa59b8f));gr.position.y=-3;pit.add(gr);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.15,20),M_(0x3a5a68));cap.position.y=.08;pit.add(cap);
+const rechargeDots=[];
+for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),M_(0x6cc4e8,{emissive:0x2a7ea3}));rechargeDots.push(d);S.add(d)}
+const partMeshes=[],flowDots=[],overflowDots=[];
+const componentText={
+  roof:["Roof catchment","The selected roof collects rain using the calculator’s roof area and runoff coefficient."],
+  gutter:["Gutter","The gutter routes roof runoff to the downpipe. Animated water follows the modeled pipe route."],
+  filter:["First-flush and filter","The diverter sends the initial flush to waste; after its cycle, flow continues through the filter to storage."],
+  pipe:["Pipes","Water is routed from the gutter, down the pipe, through the filter and up the tank inlet."],
+  tank:["Storage tank","Tank level is the final stored volume from the calculator’s monthly tank simulation, divided by your selected capacity."],
+  pit:["Recharge pit","The model’s computed annual storage overflow is shown recharging through the transparent soil layers."]
+};
+let plumbingPath=null,wastePath=null,overflowPath=null,overflowMesh=null,diverterFlap=null,filterMesh=null,buildingDims={width:8,height:4.5,depth:6};
+function clearModelGroup(group){
+  while(group.children.length){
+    const child=group.children[group.children.length-1];
+    group.remove(child);
+    child.traverse?.(obj=>{obj.geometry?.dispose();if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());else obj.material?.dispose()});
+  }
+}
+function tagged(mesh,part){mesh.userData.part=part;partMeshes.push(mesh);return mesh}
+function buildBuilding(type){
+  clearModelGroup(house);clearModelGroup(roofG);partMeshes.length=0;
+  house.add(roofG);
+  tank.children.filter(c=>c!==water).forEach(obj=>{tank.remove(obj);obj.traverse(child=>{child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose()})});
+  overflowDots.forEach(dot=>{S.remove(dot);dot.geometry.dispose();dot.material.dispose()});overflowDots.length=0;
+  if(overflowMesh){S.remove(overflowMesh);overflowMesh.geometry.dispose();overflowMesh.material.dispose();overflowMesh=null}
+  const configs={house:[8,4.5,6,0xe9dcc3],apartment:[7,8,6,0xd4dce0],school:[12,4.2,7,0xe7d1a5],factory:[13,5,8,0xc3ccd0],farm:[10,3.7,7,0xd9c493]};
+  const [width,height,depth,color]=configs[type]||configs.house;
+  buildingDims={width,height,depth};const roofWidth=width;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),M_(color,{roughness:.92}));body.position.y=height/2;body.castShadow=true;body.receiveShadow=true;house.add(body);
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(width+.16,.35,depth+.16),M_(0x8e8a7b));plinth.position.y=.12;plinth.castShadow=true;house.add(plinth);
+  const roofColor=type==='farm'?0x668d62:type==='factory'?0x647987:0xc8553d;
+  if(type==='factory'){
+    const roof=tagged(new THREE.Mesh(new THREE.BoxGeometry(roofWidth+.45,.22,depth+.5),M_(roofColor,{metalness:.28,roughness:.54})), 'roof');roof.position.y=height+.18;roof.castShadow=true;roof.receiveShadow=true;roofG.add(roof);
+    for(let i=0;i<5;i++){
+      const rib=new THREE.Mesh(new THREE.BoxGeometry(.07,.12,depth+.56),M_(0xaab9bd,{metalness:.3,roughness:.5}));rib.position.set(-roofWidth*.45+i*roofWidth*.225,height+.34,0);rib.castShadow=true;roofG.add(rib);
+    }
+    const clerestory=new THREE.Mesh(new THREE.BoxGeometry(roofWidth*.5,.75,.3),M_(0x82b9c9,{transparent:true,opacity:.8,metalness:.15,roughness:.3}));clerestory.position.set(0,height+.63,-depth*.18);house.add(clerestory);
+  }else{
+    const roofing=roofMaterial(roofColor,roofColor===0x668d62?0x344c35:0x49332d);
+    [-1,1].forEach(side=>{
+      const panel=tagged(new THREE.Mesh(new THREE.BoxGeometry(roofWidth+.45,.2,depth/2+.38),roofing),'roof');
+      panel.rotation.x=side*.48;panel.position.set(0,height+.58,side*depth*.22);panel.castShadow=true;panel.receiveShadow=true;roofG.add(panel);
+      const eave=new THREE.Mesh(new THREE.BoxGeometry(roofWidth+.6,.18,.16),M_(0x423e38));eave.position.set(0,height+.07,side*(depth/2+.08));eave.castShadow=true;roofG.add(eave);
+    });
+    const ridge=new THREE.Mesh(new THREE.BoxGeometry(roofWidth+.55,.22,.24),M_(roofColor));ridge.position.set(0,height+1.02,0);ridge.castShadow=true;roofG.add(ridge);
+  }
+  for(const side of [-1,1]){
+    const corner=new THREE.Mesh(new THREE.BoxGeometry(.16,height,.16),M_(0xe2d6c1));corner.position.set(side*(width/2-.08),height/2,depth/2+.045);house.add(corner);
+  }
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.2,.1),M_(0x5b3b2a));door.position.set(-width*.22,1.1,depth/2+.06);house.add(door);
+  const windowCount=type==='apartment'?6:type==='school'?5:type==='factory'?4:2;
+  const cols=type==='apartment'?3:type==='school'?5:type==='factory'?4:windowCount;
+  for(let i=0;i<windowCount;i++){
+    const wx=(i%cols-(cols-1)/2)*(width/Math.max(cols,3)),wy=Math.min(height-.8,1.7+Math.floor(i/cols)*1.8);
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25,1,.12),M_(0xe8dfce));frame.position.set(wx,wy,depth/2+.07);frame.castShadow=true;house.add(frame);
+    const w=new THREE.Mesh(new THREE.BoxGeometry(1.08,.82,.13),M_(0x78a9b8,{emissive:0x10232b,roughness:.24,metalness:.2}));
+    w.position.set(wx,wy,depth/2+.15);house.add(w);
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,.82,.03),M_(0xe0d9c8));mullion.position.set(w.position.x,w.position.y,w.position.z+.08);house.add(mullion);
+  }
+  if(type==='apartment'){
+    for(let floor=0;floor<3;floor++)for(let balcony=0;balcony<3;balcony++){
+      const bx=(balcony-1)*2.1,by=1.15+floor*2.35;
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,.8),M_(0x9b9e99));slab.position.set(bx,by,depth/2+.48);slab.castShadow=true;house.add(slab);
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(1.65,.08,.07),M_(0x3e555a,{metalness:.5,roughness:.4}));rail.position.set(bx,by+.52,depth/2+.82);house.add(rail);
+      for(const postX of [-.78,.78]){
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.06,.52,.06),M_(0x3e555a,{metalness:.5,roughness:.4}));post.position.set(bx+postX,by+.28,depth/2+.82);house.add(post);
+      }
+    }
+  }
+  if(type==='school'){
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.65,.14),M_(0x314d64));sign.position.set(0,height-.45,depth/2+.12);house.add(sign);
+    for(let i=0;i<5;i++){const letterMark=new THREE.Mesh(new THREE.BoxGeometry(.32,.08,.04),M_(0xe9d8a8));letterMark.position.set(-1.3+i*.65,height-.45,depth/2+.22);house.add(letterMark)}
+  }
+  if(type==='factory'){
+    const stack=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,4,16),M_(0x8c6b5c,{roughness:.9}));stack.position.set(-width*.36,height+2,-depth*.25);stack.castShadow=true;house.add(stack);
+    const rim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.16,16),M_(0x4c4945));rim.position.set(stack.position.x,height+4,stack.position.z);house.add(rim);
+  }
+  if(type==='farm'){
+    const silo=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,4.6,20),M_(0xb5b7a5,{metalness:.12,roughness:.72}));silo.position.set(width/2+1.6,2.3,-.4);silo.castShadow=true;house.add(silo);
+    const siloRoof=new THREE.Mesh(new THREE.ConeGeometry(1.02,.75,20),M_(0x66756a,{metalness:.15,roughness:.65}));siloRoof.position.set(silo.position.x,4.95,silo.position.z);siloRoof.castShadow=true;house.add(siloRoof);
+    const panelMaterial=M_(0x28536b,{metalness:.35,roughness:.34});
+    for(let i=0;i<3;i++){const solar=new THREE.Mesh(new THREE.BoxGeometry(1.15,.06,.72),panelMaterial);solar.position.set(-1.6+i*1.35,height+1.13,-.65);solar.rotation.x=-.25;house.add(solar)}
+  }
+  if(type!=='factory'){
+    const awning=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,.8),M_(0x607b68));awning.position.set(-width*.22,2.35,depth/2+.42);awning.rotation.x=-.12;awning.castShadow=true;house.add(awning);
+  }
+  roofG.position.set(0,0,0);
+  const front=depth/2+.3,px=width/2+.35,top=height+.2;
+  const material=M_(0x8aa1a8),pipePoints=[
+    new THREE.Vector3(-roofWidth/2,top,front),new THREE.Vector3(roofWidth/2,top,front),
+    new THREE.Vector3(px,top,front),new THREE.Vector3(px,.95,front),
+    new THREE.Vector3(px+.45,.45,front),new THREE.Vector3(px+1.25,.45,front),
+    new THREE.Vector3(px+1.75,.45,front),new THREE.Vector3(px+1.75,3.1,front),
+    new THREE.Vector3(px+1.42,3.1,front)
+  ];
+  plumbingPath=new THREE.CatmullRomCurve3(pipePoints);
+  const tube=tagged(new THREE.Mesh(new THREE.TubeGeometry(plumbingPath,96,.11,8,false),material.clone()),'pipe');house.add(tube);
+  const gutter=tagged(new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,roofWidth,10),material.clone()),'gutter');
+  gutter.rotation.z=Math.PI/2;gutter.position.set(0,top,front);house.add(gutter);
+  const diverter=tagged(new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.9,16),M_(0xe0885f)),'filter');
+  diverter.position.set(px,.85,front);house.add(diverter);
+  diverterFlap=new THREE.Group();diverterFlap.position.set(px+.33,1.15,front);house.add(diverterFlap);
+  const flap=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.28),M_(0xe8c26e));diverterFlap.add(flap);
+  filterMesh=tagged(new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.55,16),M_(0x8ccad8,{transparent:true,opacity:.85})),'filter');
+  filterMesh.position.set(px+1.25,.45,front);house.add(filterMesh);
+  const tankX=px+3,tankZ=front;tank.position.set(tankX,0,tankZ);
+  const pitX=Math.max(11,tankX+5);pit.position.set(pitX,0,tankZ);
+  const inlet=tagged(new THREE.Mesh(new THREE.TorusGeometry(.23,.08,8,16),M_(0x8aa1a8)),'pipe');
+  inlet.rotation.y=Math.PI/2;inlet.position.set(-1.58,3.1,0);tank.add(inlet);
+  const tankBody=tagged(new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,3.4,32,1,true),M_(0xb9e6f5,{transparent:true,opacity:.25,side:THREE.DoubleSide,roughness:.2})),'tank');
+  tankBody.position.y=1.7;tank.add(tankBody);
+  const tankTop=tagged(new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.65,.15,32),M_(0x3a5a68)),'tank');tankTop.position.y=3.45;tank.add(tankTop);
+  overflowPath=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(tankX+1.2,2.7,tankZ),new THREE.Vector3(tankX+2,2.7,tankZ),
+    new THREE.Vector3(tankX+2,.2,tankZ),new THREE.Vector3(pitX,.2,tankZ)
+  ]);
+  overflowMesh=tagged(new THREE.Mesh(new THREE.TubeGeometry(overflowPath,48,.09,8,false),M_(0x8aa1a8)),'pit');S.add(overflowMesh);
+  for(let i=0;i<7;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),M_(0x6cc4e8,{emissive:0x2a7ea3}));S.add(dot);overflowDots.push(dot)}
+  const wastePoints=[new THREE.Vector3(px,.5,front),new THREE.Vector3(px,.15,front),new THREE.Vector3(px-.5,-.35,front)];
+  wastePath=new THREE.CatmullRomCurve3(wastePoints);
+  const waste=tagged(new THREE.Mesh(new THREE.TubeGeometry(wastePath,20,.075,8,false),M_(0xe0885f)),'filter');house.add(waste);
+  for(const d of flowDots)house.remove(d);flowDots.length=0;
+  for(let i=0;i<12;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M_(0x6cc4e8,{emissive:0x2a7ea3}));d.visible=false;house.add(d);flowDots.push(d)}
+  house.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
+  tank.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
+}
+buildBuilding($('building').value);
+function makeTree(x,z,scale=1){
+  const tree=new THREE.Group();tree.position.set(x,0,z);tree.scale.setScalar(scale);S.add(tree);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.2,10),M_(0x60432f,{roughness:.96}));trunk.position.y=1.1;trunk.castShadow=true;tree.add(trunk);
+  const canopyMat=M_(0x315e3d,{roughness:.94});
+  [[0,2.8,0,1.05],[-.55,3.35,.1,.78],[.5,3.3,-.05,.82],[.08,3.85,.1,.63]].forEach(([cx,cy,cz,r])=>{
+    const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),canopyMat);canopy.position.set(cx,cy,cz);canopy.castShadow=true;canopy.receiveShadow=true;tree.add(canopy);
+  });
+  return tree;
+}
+function makeShrub(x,z,scale=1){
+  const shrub=new THREE.Group();shrub.position.set(x,.05,z);shrub.scale.setScalar(scale);S.add(shrub);
+  [[0,.45,0],[-.35,.38,.04],[.32,.42,-.08]].forEach(([bx,by,bz])=>{
+    const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),M_(0x47724b,{roughness:.96}));bush.position.set(bx,by,bz);bush.castShadow=true;shrub.add(bush);
+  });
+}
+makeTree(-10,-10,1.15);makeTree(10,-10,1.05);makeTree(-15,5,.75);makeTree(15,5,.78);
+makeShrub(-5,5,.8);makeShrub(-16,-1,.7);makeShrub(16,-1,.7);
+const lampMat=M_(0x25333a,{metalness:.65,roughness:.35});
+[-16,16].forEach(x=>{
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,4.4,10),lampMat);post.position.set(x,2.2,8.5);post.castShadow=true;S.add(post);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.85,.08,.08),lampMat);arm.position.set(x+(x<0?.35:-.35),4.3,8.5);S.add(arm);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0x473516,roughness:.3}));lamp.position.set(x+(x<0?.7:-.7),4.2,8.5);S.add(lamp);
+});
+// rain
+const N=720,pos=new Float32Array(N*6),vel=new Float32Array(N);
+for(let i=0;i<N;i++){
+  const index=i*6,x=(Math.random()-.5)*38,y=Math.random()*26,z=(Math.random()-.5)*30;
+  pos[index]=pos[index+3]=x;pos[index+1]=y;pos[index+2]=pos[index+5]=z;pos[index+4]=y-.38;vel[i]=.35+Math.random()*.3;
+}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xa8d9ef,transparent:true,opacity:.3}));S.add(rain);
+let rainOn=true,boost=0,rainIntensity=50,stormStarted=performance.now(),flowClock=0;
+const intensityInput=$('intensity');
+function setRainIntensity(value){
+  rainIntensity=Number(value);$('intensityO').textContent=rainIntensity+" mm/h";
+  $('flowRate').textContent=Math.round(+$('area').value*+$('roof').value*rainIntensity).toLocaleString("en-IN")+" L/h";
+  rain.visible=rainOn&&rainIntensity>0;
+}
+intensityInput.addEventListener('input',()=>setRainIntensity(intensityInput.value));
+$('rainBtn').onclick=e=>{
+  rainOn=!rainOn;if(rainOn)stormStarted=performance.now();
+  rain.visible=rainOn&&rainIntensity>0;e.target.textContent="Rain: "+(rainOn?"on":"off");e.target.setAttribute('aria-pressed',rainOn);
+};
+$('downpour').onclick=()=>{
+  rainOn=true;rain.visible=true;boost=1;stormStarted=performance.now();
+  intensityInput.value=100;setRainIntensity(100);
+  $('rainBtn').textContent="Rain: on";$('rainBtn').setAttribute('aria-pressed','true');
+};
+const VIEW_TEXT={all:["Whole system","Roof catches rain, the diverter sheds the first dirty flush, the filter sends clean flow to storage, and excess water recharges the aquifer."],roof:componentText.roof,gutter:componentText.gutter,filter:componentText.filter,tank:componentText.tank,pit:componentText.pit,pipe:componentText.pipe};
+let view="all",selectedPart=null,look=new THREE.Vector3(3,2,0),camP=new THREE.Vector3(0,9,24),orbitYaw=0,orbitPitch=0,dragging=false,lastX=0,lastY=0,dragDistance=0;
+function focusPart(part){
+  selectedPart=part;
+  const content=part&&componentText[part]?componentText[part]:VIEW_TEXT[view]||VIEW_TEXT.all;
+  $('vt').textContent=content[0];$('vd').textContent=content[1];
+  document.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===part)));
+  if(part){view=part==='pipe'||part==='filter'||part==='gutter'?'roof':part;
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))}
+}
+function setView(next){
+  view=next;selectedPart=null;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  document.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  const content=VIEW_TEXT[view]||VIEW_TEXT.all;$('vt').textContent=content[0];$('vd').textContent=content[1];
+  orbitYaw=0;orbitPitch=0;
+  $('rotation').value=0;$('rotationO').textContent="0°";
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>focusPart(b.dataset.part)));
+$('rotation').addEventListener('input',e=>{
+  orbitYaw=Number(e.target.value)*Math.PI/180;orbitPitch=0;$('rotationO').textContent=e.target.value+"°";
+});
+$('building').addEventListener('change',()=>{
+  const buildingName=$('building').selectedOptions[0].textContent.toLowerCase();
+  $('scene').setAttribute('aria-label',`3D ${buildingName} rainwater harvesting system`);
+  buildBuilding($('building').value);focusPart(null);setView('all');
+});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const interactiveSection=$('system');
+interactiveSection.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,input,select,a'))return;
+  dragging=true;dragDistance=0;lastX=e.clientX;lastY=e.clientY;
+  interactiveSection.setPointerCapture(e.pointerId);
+});
+interactiveSection.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+  dragDistance+=Math.abs(dx)+Math.abs(dy);
+  orbitYaw+=dx*.012;orbitPitch=Math.max(-.55,Math.min(.55,orbitPitch+dy*.006));
+  const degrees=((Math.round(orbitYaw*180/Math.PI)%360)+360)%360;
+  $('rotation').value=degrees;$('rotationO').textContent=degrees+"°";
+});
+interactiveSection.addEventListener('pointerup',e=>{
+  if(!dragging)return;dragging=false;
+  if(dragDistance<7){
+    pointer.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+    raycaster.setFromCamera(pointer,cam);
+    const hit=raycaster.intersectObjects(partMeshes,true).find(item=>item.object.userData.part);
+    if(hit)focusPart(hit.object.userData.part);
+  }
+});
+interactiveSection.addEventListener('pointercancel',()=>{dragging=false});
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=0;
+function loop(t){
+  requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t-t0)/1000));t0=t;
+  const systemRect=interactiveSection.getBoundingClientRect();
+  const inSystem=systemRect.top<innerHeight&&systemRect.bottom>0;
+  const h=buildingDims.height,front=buildingDims.depth/2+.3,px=buildingDims.width/2+.35;
+  const focus=selectedPart||view;
+  let base={p:[0,9,24],t:[3,2,0]};
+  if(focus==='roof')base={p:[-4,h+7,14],t:[0,h,0]};
+  if(focus==='gutter'||focus==='pipe'||focus==='filter')base={p:[px+3,h/2+3,front+9],t:[px,Math.max(1,h/2),front]};
+  if(focus==='tank')base={p:[tank.position.x+5,4,tank.position.z+9],t:[tank.position.x,2,tank.position.z]};
+  if(focus==='pit')base={p:[pit.position.x,1,pit.position.z+8],t:[pit.position.x,-1.7,pit.position.z]};
+  const targetLook=new THREE.Vector3(...base.t),offset=new THREE.Vector3(...base.p).sub(targetLook);
+  const radius=offset.length(),baseAzimuth=Math.atan2(offset.x,offset.z),baseElevation=Math.asin(offset.y/radius);
+  const azimuth=baseAzimuth+(inSystem?orbitYaw:0),elevation=Math.max(-.3,Math.min(1.05,baseElevation+(inSystem?orbitPitch:0)));
+  const desiredCam=new THREE.Vector3(
+    targetLook.x+radius*Math.cos(elevation)*Math.sin(azimuth),
+    targetLook.y+radius*Math.sin(elevation),
+    targetLook.z+radius*Math.cos(elevation)*Math.cos(azimuth)
+  );
+  camP.lerp(desiredCam,.055);look.lerp(targetLook,.07);cam.position.copy(camP);cam.lookAt(look);
+  fill+=(target-fill)*Math.min(1,dt*1.5);water.scale.y=Math.max(.001,fill);
+  roofG.scale.set(areaScale,1,1);
+  const flowRate=+$('area').value*+$('roof').value*rainIntensity;
+  const stormAge=(t-stormStarted)/1000;
+  const firstFlush=rainOn&&rainIntensity>0&&stormAge<2.5;
+  const activeFlow=rainOn&&rainIntensity>0;
+  const flowSpeed=.035+Math.min(.3,flowRate/100000)*.9;
+  if(activeFlow){
+    $('flowHint').textContent=firstFlush?"First flush diverting dirty initial runoff to waste…":"Filtered rain is flowing into the storage tank.";
+    diverterFlap.rotation.z=firstFlush?-.7:.12;
+    filterMesh.material.color.set(firstFlush?0xe0885f:0x8ccad8);
+    flowClock+=dt*flowSpeed;
+  }else{
+    $('flowHint').textContent=rainOn?"Rain is on, but intensity is zero. Increase intensity to start runoff.":"Rain is off. Turn it on to animate runoff and groundwater recharge.";
+    diverterFlap.rotation.z=0;filterMesh.material.color.set(0x8ccad8);
+  }
+  for(let i=0;i<flowDots.length;i++){
+    const phase=(flowClock+i/flowDots.length)%1;
+    const path=firstFlush?wastePath:plumbingPath;
+    flowDots[i].visible=activeFlow&&(firstFlush||calculatedTankLevel>0||flowRate>0);
+    flowDots[i].material.color.set(firstFlush?0xe0885f:0x6cc4e8);
+    flowDots[i].position.copy(path.getPointAt(phase));
+  }
+  const rechargeActive=calculatedOverflow>0&&activeFlow;
+  const pitX=pit.position.x,pitZ=pit.position.z;
+  for(let i=0;i<overflowDots.length;i++){
+    const phase=(flowClock+i/overflowDots.length)%1;
+    overflowDots[i].visible=rechargeActive&&!firstFlush;
+    overflowDots[i].position.copy(overflowPath.getPointAt(phase));
+  }
+  for(let i=0;i<rechargeDots.length;i++){
+    const phase=(t/2400+i/rechargeDots.length)%1;
+    const angle=i*2.4;
+    rechargeDots[i].visible=rechargeActive;
+    rechargeDots[i].position.set(pitX+Math.cos(angle)*(.15+phase*.65),-.15-phase*3.05,pitZ+Math.sin(angle)*(.15+phase*.65));
+  }
+  aq.material.opacity=.42+(rechargeActive?.22:.04)*(.5+.5*Math.sin(t/450));
+  aquiferSurface.position.y=-3.2+(rechargeActive?.12:0)*Math.sin(t/650);
+  const rainSpeed=rainIntensity/50*(1+boost*1.6);
+  if(!reduce||activeFlow){
+    const p=rg.attributes.position.array;
+    for(let i=0;i<N;i++){
+      const index=i*6,dropSpeed=vel[i]*rainSpeed;
+      p[index+1]-=dropSpeed;p[index+4]-=dropSpeed;
+      if(p[index+1]<0){const y=26+Math.random()*4;p[index+1]=y;p[index+4]=y-.38}
+    }
+    rg.attributes.position.needsUpdate=true;
+  }
+  boost*=Math.pow(.992,dt*60);
+  R.render(S,cam);
+}
+setRainIntensity(intensityInput.value);
+calc();requestAnimationFrame(loop);
+// pledges
+document.querySelectorAll('#pledges button').forEach(b=>b.onclick=()=>{$('pledge-out').textContent="Added to your plan: "+b.textContent.toLowerCase()+". Next, find a local mason or your city’s rainwater harvesting cell."});
+</script>
+</body>
+</html>
