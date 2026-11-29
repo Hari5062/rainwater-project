@@ -51,6 +51,12 @@ p{max-width:52ch;color:var(--dim);margin:0 0 1em}
 label{display:block;font-weight:500;margin:1rem 0 .3rem}
 label small{color:var(--dim);font-weight:400}
 select,input[type=number]{width:100%;background:var(--deep);color:var(--mist);border:1px solid #2b5362;border-radius:10px;padding:.65em .8em;font:inherit}
+.location-actions{margin:.5rem 0 0}
+.location-actions .btn{padding:.6em 1em;font-size:.9rem}
+.location-actions .btn:disabled{opacity:.6;cursor:wait;transform:none}
+.location-status{font-size:.88rem;min-height:1.5em;margin:.55rem 0 .15rem;color:var(--moss)}
+.location-note{font-size:.76rem;margin:0 0 .6rem}
+.location-note a{color:var(--rain)}
 input[type=range]{width:100%;accent-color:var(--rain)}
 output{float:right;color:var(--rain);font-variant-numeric:tabular-nums}
 .big{font:600 clamp(2.4rem,5vw,3.6rem)/1 Fraunces,serif;color:var(--rain)}
@@ -90,6 +96,45 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
 .hud button{padding:.6em 1em;font-size:.9rem}
 .note{font-size:.82rem;color:var(--dim);margin-top:1rem}
 #pledge-out{margin-top:1rem;color:var(--moss);font-weight:500;min-height:1.6em}
+.dashboard-section[hidden]{display:none}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.detail-list{padding-left:1.2rem;color:var(--dim)}
+.detail-list li{margin:.35rem 0}
+.form-row{display:flex;gap:.65rem;align-items:end;flex-wrap:wrap}
+.form-row>label{flex:1;min-width:170px}
+.form-row .btn{margin-bottom:.1rem}
+.data-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.data-table th,.data-table td{padding:.55rem;border-bottom:1px solid rgba(108,196,232,.2);text-align:left}
+.data-table th{color:var(--rain)}
+.status-box{min-height:1.5em;color:var(--moss);font-size:.9rem}
+.forecast-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:.5rem}
+.forecast-day{padding:.7rem;background:rgba(12,42,54,.78);border-radius:12px}
+.forecast-day b,.forecast-day span{display:block}
+.forecast-day span{font-size:.84rem;color:var(--dim)}
+.tag{display:inline-block;padding:.15rem .55rem;border:1px solid rgba(108,196,232,.3);border-radius:99px;color:var(--rain);font-size:.78rem}
+.warning{color:#ffd29b}
+.danger{color:#ffb4a1}
+.small-note{font-size:.8rem;margin:.5rem 0}
+.roof-row{display:grid;grid-template-columns:1fr 1fr auto;gap:.55rem;align-items:center;margin:.55rem 0}
+.roof-row input,.roof-row select{min-width:0}
+.inline-results{display:flex;gap:1rem;flex-wrap:wrap;margin:.6rem 0}
+.inline-results span{color:var(--dim)}
+.inline-results b{color:var(--mist)}
+.stack{display:grid;gap:.65rem}
+.stack input,.stack select,.stack textarea{width:100%;background:var(--deep);color:var(--mist);border:1px solid #2b5362;border-radius:10px;padding:.65em .8em;font:inherit}
+.stack textarea{min-height:90px;resize:vertical}
+.report-print{display:none}
+.hidden{display:none!important}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  #scene,.auth-screen,.account-bar,.hud,.no-print{display:none!important}
+  main{color:#111!important}
+  section{min-height:0;padding:1.2rem 0;break-inside:avoid}
+  .panel{background:#fff!important;color:#111!important;border:1px solid #aaa!important;box-shadow:none!important}
+  p,.stat span,.note,.location-note{color:#333!important}
+  .big,.stat b,.compare b{color:#07516b!important}
+  .report-print{display:block}
+}
 @media(max-width:860px){.calc{grid-template-columns:1fr}section{padding:10vh 5vw}}
 @media(max-width:520px){.account-bar{left:.75rem;bottom:.75rem}.hud{right:.75rem!important;bottom:4.7rem!important}}
 @media(max-height:650px){.auth-card{padding:1rem}.auth-card h1{font-size:2rem;margin:.5rem 0 .35rem}.auth-card p{font-size:.92rem;margin-bottom:.65rem}.auth-tabs{margin:.65rem 0}.auth-card label{margin:.55rem 0 .2rem}.auth-card input{padding:.58em .75em}.auth-card .btn{margin-top:.7rem;padding:.7em 1.4em}.auth-note{margin-top:.6rem!important}}
@@ -110,20 +155,25 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
     <form id="authForm">
       <label for="authUsername">Username</label>
       <input id="authUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" required>
+      <div id="emailField" hidden>
+        <label for="authEmail">Email</label>
+        <input id="authEmail" name="email" type="email" autocomplete="email" maxlength="320">
+      </div>
       <label for="authPassword">Password</label>
-      <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required>
       <div id="confirmField" hidden>
         <label for="authConfirm">Confirm password</label>
-        <input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="8">
+        <input id="authConfirm" name="confirm" type="password" autocomplete="new-password" minlength="12">
       </div>
       <button class="btn" id="authSubmit" type="submit">Log in</button>
       <p class="auth-error" id="authError" role="alert"></p>
     </form>
-    <p class="auth-note">Demo account is saved only in this browser. Use a unique password; this page has no server-side account system.</p>
+    <p class="auth-note">Accounts are stored on the RainWise server. Use a unique password you do not use elsewhere.</p>
   </section>
 </div>
 <div class="account-bar" id="accountBar" aria-live="polite">
   <span id="accountName"></span>
+  <button class="btn ghost" id="accountDashboardBtn" type="button">My dashboard</button>
   <button class="btn ghost" id="logoutBtn" type="button">Log out</button>
 </div>
 <div class="hud">
@@ -137,16 +187,88 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
   <div class="row"><a href="#feasibility"><button class="btn">Check my roof</button></a><a href="#system"><button class="btn ghost">How it works</button></a></div>
 </section>
 
+<section id="dashboard" class="dashboard-section" hidden>
+  <h2>Your RainWise dashboard</h2>
+  <p>Projects, calculation history and reminders are private to your signed-in account on this server.</p>
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h3>Profile and preferences</h3>
+      <form id="profileForm" class="stack">
+        <label for="profileName">Display name</label><input id="profileName" maxlength="80">
+        <label for="profileLocale">Language</label><select id="profileLocale"><option value="en">English</option><option value="kn">Kannada</option></select>
+        <button class="btn" type="submit">Save profile</button>
+      </form>
+      <p id="profileStatus" class="status-box" role="status"></p>
+    </div>
+    <div class="panel">
+      <h3>Saved properties</h3>
+      <form id="projectForm" class="form-row">
+        <label for="projectName">Property / project name<input id="projectName" maxlength="100" required placeholder="e.g. Home roof"></label>
+        <button class="btn" type="submit">Save current inputs</button>
+      </form>
+      <div class="form-row"><label for="projectSelect">Saved projects<select id="projectSelect"><option value="">Select a project</option></select></label><button class="btn ghost" id="loadProject" type="button">Load</button><button class="btn ghost" id="deleteProject" type="button">Delete</button></div>
+      <p id="projectStatus" class="status-box" role="status"></p>
+      <h4>Recent calculation history</h4>
+      <div id="historyList" class="stack"></div>
+      <h4>Compare saved properties</h4>
+      <div class="form-row"><label for="compareProjectA">Property A<select id="compareProjectA"><option value="">Select</option></select></label><label for="compareProjectB">Property B<select id="compareProjectB"><option value="">Select</option></select></label><button class="btn ghost" id="compareProjects" type="button">Compare</button></div>
+      <div id="projectComparison" class="status-box" role="status"></div>
+      <p class="small-note">Annual conservation shown here is a sum of saved calculation records, not metered water use.</p>
+      <p class="small-note">Water saved across saved calculations: <b id="historyConservation">—</b></p>
+    </div>
+    <div class="panel">
+      <h3>Maintenance reminders</h3>
+      <form id="reminderForm" class="form-row">
+        <label for="reminderTitle">Task<input id="reminderTitle" required maxlength="160" placeholder="Clean roof gutters"></label>
+        <label for="reminderDate">Due date<input id="reminderDate" type="date" required></label>
+        <button class="btn" type="submit">Add reminder</button>
+      </form>
+      <div id="reminderList" class="stack"></div>
+    </div>
+    <div class="panel" id="adminPanel" hidden>
+      <h3>Administration</h3>
+      <p id="adminMessage" class="status-box" role="status">Admin features require the one-time bootstrap token configured by the service operator.</p>
+      <form id="adminClaimForm" class="form-row">
+        <label for="adminToken">Bootstrap token<input id="adminToken" type="password" autocomplete="off"></label>
+        <button class="btn" type="submit">Claim initial admin</button>
+      </form>
+      <div id="adminStats" class="stats"></div>
+      <form id="adminConfigForm" class="stack" hidden>
+        <h4>Rainfall, cost and education data</h4>
+        <label for="adminConfig">Editable platform configuration (JSON)</label>
+        <textarea id="adminConfig" spellcheck="false" aria-describedby="adminConfigHelp"></textarea>
+        <p id="adminConfigHelp" class="small-note">Use the current JSON schema; annual rainfall is 0–20,000 mm and rates are non-negative. Changes affect future calculations only.</p>
+        <button class="btn" type="submit">Save platform configuration</button>
+      </form>
+      <div id="adminUsers" class="stack"></div>
+    </div>
+  </div>
+</section>
+
 <section id="feasibility">
   <div class="calc">
     <div class="panel">
       <h2>Feasibility check</h2>
       <label for="city">City <small>(annual rainfall)</small></label>
       <select id="city"></select>
+      <div class="row location-actions">
+        <button class="btn ghost" id="useLocation" type="button">Use my current location</button>
+      </div>
+      <p class="location-status" id="locationStatus" role="status" aria-live="polite">Choose a city or use your location for recent rainfall data.</p>
+      <p class="location-note">Location access requires your permission. Coordinates are sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> for recent rainfall and are not saved by this page.</p>
       <label for="area">Roof area <output id="areaO"></output></label>
       <input type="range" id="area" min="30" max="400" value="120">
       <label for="roof">Roof type</label>
-      <select id="roof"><option value="0.9">Concrete / tiles (0.85–0.9)</option><option value="0.8">Metal sheet (0.8)</option><option value="0.6">Thatch / mud (0.6)</option></select>
+      <select id="roof"><option value="0.88">Concrete / tiles (est. 0.88)</option><option value="0.8">Metal sheet (est. 0.80)</option><option value="0.6">Thatch / mud (est. 0.60)</option><option value="0.75">Other / mixed roof (est. 0.75)</option></select>
+      <label>Additional roof sections</label>
+      <div id="roofSections"></div>
+      <button class="btn ghost" id="addRoof" type="button">Add another roof section</button>
+      <label for="firstFlush">First-flush depth <output id="firstFlushO">1 mm</output></label>
+      <input type="range" id="firstFlush" min="0" max="5" step=".25" value="1">
+      <label for="rainEvents">Estimated rainy events per year <output id="rainEventsO">20</output></label>
+      <input type="range" id="rainEvents" min="1" max="120" value="20">
+      <label for="filterEfficiency">Filter and collection efficiency <output id="filterEfficiencyO">90%</output></label>
+      <input type="range" id="filterEfficiency" min="50" max="100" value="90">
       <label for="ppl">People in household <output id="pplO"></output></label>
       <input type="range" id="ppl" min="1" max="12" value="4">
       <label for="use">Use harvested water for</label>
@@ -155,6 +277,8 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
       <input type="range" id="tank" min="1000" max="30000" step="500" value="6000">
       <label for="price">Tanker price <small>(₹ per 1,000 L)</small></label>
       <input type="number" id="price" value="150" min="10">
+      <label for="soil">Soil at proposed recharge site</label>
+      <select id="soil"><option value="clay">Clay / low infiltration</option><option value="loam" selected>Loam / moderate infiltration</option><option value="sand">Sandy / high infiltration</option><option value="gravel">Gravel / very high infiltration</option></select>
     </div>
     <div class="panel right">
       <div class="big" id="score">0</div>
@@ -167,9 +291,38 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
         <div class="stat"><b id="rec">–</b><span>tank we would recommend</span></div>
         <div class="stat"><b id="cost">–</b><span>rough set-up cost</span></div>
         <div class="stat"><b id="pay">–</b><span>payback</span></div>
+        <div class="stat"><b id="dailyDemand">–</b><span>daily non-potable demand</span></div>
+        <div class="stat"><b id="monthlyDemand">–</b><span>average monthly demand</span></div>
+        <div class="stat"><b id="shortage">–</b><span>modeled annual demand still unmet</span></div>
       </div>
       <svg id="chart" viewBox="0 0 520 190" width="100%" role="img" aria-label="Monthly harvest versus demand"></svg>
       <p class="note">Bars show litres harvested each month; the line is your monthly demand. Monthly spread is an approximate pattern for each region. Costs and rainfall are estimates; get a site survey before building.</p>
+      <div class="inline-results"><span>First-flush loss: <b id="firstFlushLoss">–</b></span><span>Filter loss: <b id="filterLoss">–</b></span><span>Collected after losses: <b id="netYield">–</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="rainfall">
+  <h2>Rainfall intelligence</h2>
+  <p>Historical daily totals and the short-range forecast are shown separately. Forecasts are not seasonal predictions; check the cited provider and timestamp before planning.</p>
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h3>Current conditions and forecast</h3>
+      <p class="small-note">Use your location above to load current conditions and the next 7 days. Coordinates are sent to Open-Meteo. Alerts below are simple screening thresholds, not official warnings.</p>
+      <div class="inline-results"><span>Rain now: <b id="rainNow">—</b></span><span>Next 24 h: <b id="rainNextDay">—</b></span><span>Peak forecast intensity: <b id="forecastIntensity">—</b></span></div>
+      <p id="rainAlert" class="status-box" role="status">Forecast unavailable until a location is selected.</p>
+      <div id="forecastDays" class="forecast-list"></div>
+      <p id="forecastSource" class="small-note">Forecast source: Open-Meteo. No forecast data loaded.</p>
+    </div>
+    <div class="panel">
+      <h3>Recent rainfall and comparison</h3>
+      <p id="rainQuality" class="status-box">Preset-city estimates use a broad regional monthly pattern.</p>
+      <label for="compareCity">Compare this roof against a preset city</label>
+      <select id="compareCity"><option value="0">Arsikere</option><option value="1" selected>Bengaluru</option><option value="2">Mysuru</option><option value="3">Hubballi</option><option value="4">Mangaluru</option><option value="5">Chennai</option><option value="6">Mumbai</option><option value="7">Delhi</option><option value="8">Hyderabad</option></select>
+      <div class="inline-results"><span>Estimated annual yield: <b id="comparisonYield">—</b></span><span>Difference vs selected location: <b id="comparisonDiff">—</b></span></div>
+      <h4>Seasonal distribution (historical pattern)</h4>
+      <div id="seasonalSummary" class="small-note">Select a city to see its approximate monthly distribution.</div>
+      <p class="small-note">Seasonality for preset cities is a simplified regional estimate. Your location profile is based on one trailing year of observed daily rain, which is not a climate normal or seasonal forecast.</p>
     </div>
   </div>
 </section>
@@ -207,6 +360,99 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
   </div>
 </section>
 
+<section id="analysis">
+  <h2>Recharge, cost and impact</h2>
+  <p>These are screening-level estimates built from your selected roof, rainfall, soil and storage inputs. Local quotations and a site survey are required before construction.</p>
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h3>Groundwater recharge</h3>
+      <div class="stats">
+        <div class="stat"><b id="rechargeVolume">—</b><span>modeled annual tank overflow available for recharge</span></div>
+        <div class="stat"><b id="infiltrationRate">—</b><span>typical infiltration range selected for soil</span></div>
+        <div class="stat"><b id="rechargeDesign">—</b><span>screening recommendation</span></div>
+      </div>
+      <p id="soilGuidance" class="small-note"></p>
+      <p class="small-note">Recharge volume is not guaranteed aquifer replenishment. Confirm groundwater level, contamination risks, setbacks, permits and soil permeability locally. Do not send polluted roof runoff into a drinking-water well.</p>
+    </div>
+    <div class="panel">
+      <h3>Installation cost estimate</h3>
+      <table class="data-table"><tbody>
+        <tr><th>Storage tank</th><td id="tankCost">—</td></tr>
+        <tr><th>Roof filter</th><td id="filterCost">—</td></tr>
+        <tr><th>Gutters and pipes</th><td id="pipeCost">—</td></tr>
+        <tr><th>Civil works</th><td id="civilCost">—</td></tr>
+        <tr><th>Labour estimate</th><td id="labourCost">—</td></tr>
+        <tr><th>Annual maintenance allowance</th><td id="maintenanceCost">—</td></tr>
+      </tbody></table>
+      <div class="stats">
+        <div class="stat"><b id="netSavings">—</b><span>estimated annual net benefit after maintenance</span></div>
+        <div class="stat"><b id="fiveYear">—</b><span>estimated net position after 5 years</span></div>
+        <div class="stat"><b id="tenYear">—</b><span>estimated net position after 10 years</span></div>
+        <div class="stat"><b id="roi">—</b><span>simple 10-year return on installation cost</span></div>
+      </div>
+      <p class="small-note">Costs use editable-in-code placeholder rates, not live local supplier quotes. Subsidy eligibility depends on your local authority and must be verified.</p>
+    </div>
+    <div class="panel">
+      <h3>Environmental impact</h3>
+      <div class="stats">
+        <div class="stat"><b id="freshwaterReduced">—</b><span>modeled freshwater demand displaced yearly</span></div>
+        <div class="stat"><b id="utilization">—</b><span>collected rain used, not lost to overflow</span></div>
+        <div class="stat"><b id="energySaved">—</b><span>estimated pumping energy avoided*</span></div>
+        <div class="stat"><b id="tankersAvoided">—</b><span>10,000 L tanker-load equivalents avoided</span></div>
+        <div class="stat"><b id="sustainabilityScore">—</b><span>household feasibility score</span></div>
+      </div>
+      <p class="small-note">*Energy estimate uses a generic 0.5 kWh per 1,000 L assumption; actual pumping energy varies by source and elevation. Values are not metered measurements.</p>
+      <p class="small-note">No local groundwater monitoring feed is connected. Check your local water authority or groundwater agency for current level, quality and recharge rules.</p>
+    </div>
+    <div class="panel">
+      <h3>Water quality and maintenance</h3>
+      <ul class="detail-list">
+        <li>Keep a first-flush diverter, leaf screen and covered tank; clean roof and gutters before rainy periods.</li>
+        <li>Inspect the filter monthly during the wet season and after unusually dirty storms; remove sediment safely.</li>
+        <li>Use an appropriate, locally approved disinfection/treatment process for the intended use; treatment must match the source and risk.</li>
+        <li>Test stored water through an accredited local laboratory before drinking, cooking or bathing. Clear-looking water is not necessarily safe.</li>
+        <li>Clean and disinfect storage at least annually or as advised by local public-health guidance. Prevent mosquito entry and avoid cross-connections with potable plumbing.</li>
+      </ul>
+      <p class="warning">Never assume harvested rainwater is safe to drink without testing and suitable treatment. Roof materials, bird droppings, dust, smoke and plumbing can contaminate it.</p>
+    </div>
+  </div>
+  <div class="row no-print">
+    <button class="btn" id="saveCalculation" type="button">Save calculation to history</button>
+    <button class="btn ghost" id="downloadReport" type="button">Download PDF report</button>
+    <button class="btn ghost" id="exportCsv" type="button">Export calculation CSV</button>
+    <button class="btn ghost" id="shareReport" type="button">Share summary</button>
+  </div>
+  <p id="reportStatus" class="status-box" role="status"></p>
+</section>
+
+<section id="assistant">
+  <h2>RainWise assistant and roof scanner</h2>
+  <p>AI features require a model provider configured by the site operator. The assistant is educational; roof-image estimates are not survey-grade measurements.</p>
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h3>Ask RainWise</h3>
+      <form id="assistantForm" class="stack">
+        <label for="assistantQuestion">Question</label><textarea id="assistantQuestion" maxlength="2500" required placeholder="How should I size first-flush and storage for a small home?"></textarea>
+        <label for="assistantLanguage">Response language</label><select id="assistantLanguage"><option value="en">English</option><option value="kn">Kannada</option></select>
+        <button class="btn" type="submit">Ask assistant</button>
+      </form>
+      <p id="assistantStatus" class="status-box" role="status"></p>
+      <div id="assistantAnswer" class="panel" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h3>AI roof scan</h3>
+      <form id="roofScanForm" class="stack">
+        <label for="roofImage">Upload a roof image (JPEG, PNG or WebP; up to 8 MB)</label><input id="roofImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <label><input id="roofConsent" type="checkbox" required> I understand this image will be sent to the configured AI provider for analysis and will not be stored by RainWise.</label>
+        <button class="btn" type="submit">Analyze roof image</button>
+      </form>
+      <p id="roofScanStatus" class="status-box" role="status"></p>
+      <pre id="roofScanResult" class="small-note" aria-live="polite"></pre>
+      <button class="btn ghost" id="applyRoofEstimate" type="button" hidden>Use AI area estimate in calculator</button>
+    </div>
+  </div>
+</section>
+
 <section id="facts">
   <h2>Why it matters</h2>
   <div class="cards">
@@ -232,42 +478,62 @@ svg text{fill:var(--dim);font:11px "Instrument Sans"}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-// ---------- browser-local demo accounts ----------
-const ACCOUNT_KEY='rainRoofAccounts';
-const AUTH_KEY='rainRoofUser';
-const HASH_ROUNDS=210000;
+// ---------- server-backed accounts ----------
+let csrfToken='',currentUser=null;
 let authMode='login';
 function setAuthMode(mode){
   authMode=mode;
   const creating=mode==='signup';
   $('loginTab').setAttribute('aria-selected',String(!creating));
   $('signupTab').setAttribute('aria-selected',String(creating));
+  $('emailField').hidden=!creating;
+  $('authEmail').required=creating;
   $('confirmField').hidden=!creating;
   $('authConfirm').required=creating;
   $('authPassword').autocomplete=creating?'new-password':'current-password';
   $('authSubmit').textContent=creating?'Create account':'Log in';
   $('authError').textContent='';
 }
-function readAccounts(){
-  const stored=localStorage.getItem(ACCOUNT_KEY);
-  if(!stored)return {};
-  const accounts=JSON.parse(stored);
-  if(!accounts||typeof accounts!=='object'||Array.isArray(accounts))throw new Error('Saved account data is invalid.');
-  return accounts;
+async function refreshCsrf(){
+  const response=await fetch('/api/csrf',{credentials:'same-origin',cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.csrf_token)throw new Error(data.detail||'Could not initialize a secure session.');
+  csrfToken=data.csrf_token;
 }
-function bytesToBase64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes)))}
-async function passwordHash(password,salt){
-  if(!crypto.subtle)throw new Error('Secure password hashing is unavailable in this browser. Open the page in a modern browser over HTTPS or localhost.');
-  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
-  return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:HASH_ROUNDS},key,256);
+async function apiRequest(path,options={},retry=true){
+  const method=(options.method||'GET').toUpperCase();
+  const headers=new Headers(options.headers||{});
+  headers.set('Accept','application/json');
+  if(options.body&&typeof options.body!=='string'){
+    headers.set('Content-Type','application/json');
+    options={...options,body:JSON.stringify(options.body)};
+  }
+  if(['POST','PUT','PATCH','DELETE'].includes(method)){
+    if(!csrfToken)await refreshCsrf();
+    headers.set('X-CSRF-Token',csrfToken);
+  }
+  const response=await fetch(path,{...options,method,headers,credentials:'same-origin',cache:'no-store'});
+  if(!response.ok){
+    const data=await response.json().catch(()=>({}));
+    if(response.status===403&&retry&&String(data.detail||'').includes('CSRF')){
+      await refreshCsrf();
+      return apiRequest(path,options,false);
+    }
+    throw new Error(data.detail||`Request failed (${response.status}).`);
+  }
+  return response;
 }
-async function unlock(username){
-  sessionStorage.setItem(AUTH_KEY,username);
+async function apiJson(path,options={}){
+  const response=await apiRequest(path,options);
+  return response.status===204?{}:response.json();
+}
+async function unlock(user){
+  currentUser=user;
   document.body.classList.add('authenticated');
-  $('accountName').textContent='Signed in as '+username;
-  stormStarted=performance.now();
+  $('accountName').textContent='Signed in as '+(user.display_name||user.username);
   $('authForm').reset();
   window.scrollTo(0,0);
+  await loadDashboard();
 }
 function showAuthError(message){$('authError').textContent=message}
 $('loginTab').addEventListener('click',()=>setAuthMode('login'));
@@ -276,68 +542,291 @@ $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
   showAuthError('');
   const username=$('authUsername').value.trim();
-  const normalized=username.toLowerCase();
   const password=$('authPassword').value;
   if(username.length<3){showAuthError('Username must be at least 3 characters.');return}
-  if(password.length<8){showAuthError('Password must be at least 8 characters.');return}
+  if(password.length<12){showAuthError('Use a password with at least 12 characters.');return}
   if(authMode==='signup'&&password!==$('authConfirm').value){showAuthError('The passwords do not match.');return}
   $('authSubmit').disabled=true;
   try{
-    const accounts=readAccounts();
-    if(authMode==='signup'){
-      if(accounts[normalized]){showAuthError('That username already exists. Try logging in instead.');return}
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      const hash=await passwordHash(password,salt);
-      accounts[normalized]={username,salt:bytesToBase64(salt),hash:bytesToBase64(hash)};
-      localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
-      await unlock(username);
-    }else{
-      const account=accounts[normalized];
-      if(!account||typeof account.salt!=='string'||typeof account.hash!=='string'){showAuthError('Username or password is incorrect.');return}
-      const salt=Uint8Array.from(atob(account.salt),c=>c.charCodeAt(0));
-      const actual=bytesToBase64(await passwordHash(password,salt));
-      if(actual!==account.hash){showAuthError('Username or password is incorrect.');return}
-      await unlock(account.username);
-    }
+    await refreshCsrf();
+    const path=authMode==='signup'?'/api/auth/register':'/api/auth/login';
+    const body={username,password};
+    if(authMode==='signup')body.email=$('authEmail').value.trim();
+    const data=await apiJson(path,{method:'POST',body});
+    csrfToken=data.csrf_token;
+    await unlock(data.user);
   }catch(error){
-    showAuthError(error instanceof Error?error.message:'Unable to access saved accounts in this browser.');
+    showAuthError(error instanceof Error?error.message:'Unable to sign in to RainWise.');
   }finally{$('authSubmit').disabled=false}
 });
-$('logoutBtn').addEventListener('click',()=>{
-  sessionStorage.removeItem(AUTH_KEY);
+$('logoutBtn').addEventListener('click',async()=>{
+  try{await apiJson('/api/auth/logout',{method:'POST'})}
+  catch(error){showAuthError(error instanceof Error?error.message:'Unable to sign out.');return}
+  currentUser=null;
   document.body.classList.remove('authenticated');
+  $('dashboard').hidden=true;
   $('authUsername').value='';
   $('authPassword').value='';
   setAuthMode('login');
 });
-try{
-  const signedIn=sessionStorage.getItem(AUTH_KEY);
-  if(signedIn){document.body.classList.add('authenticated');$('accountName').textContent='Signed in as '+signedIn}
-}catch(error){showAuthError(error instanceof Error?error.message:'Unable to restore this browser session.')}
+async function restoreSession(){
+  try{
+    await refreshCsrf();
+    const data=await apiJson('/api/session');
+    if(!data.user)return;
+    currentUser=data.user;
+    await unlock(data.user);
+    if(navigator.permissions?.query){
+      const permission=await navigator.permissions.query({name:'geolocation'});
+      if(permission.state==='granted')loadCurrentLocation();
+    }
+  }catch(error){
+    if(error instanceof Error&&!error.message.includes('Sign in to continue.'))showAuthError(error.message);
+  }
+}
+restoreSession();
 // ---------- data ----------
 // mm/year, monthly shape (Jan..Dec, sums to 1)
 const SH={sw:[.0,.0,.01,.03,.06,.2,.3,.22,.12,.05,.01,0],inl:[.0,.01,.02,.06,.15,.09,.09,.12,.2,.19,.06,.01],ne:[.03,.01,.01,.02,.04,.05,.07,.09,.1,.3,.22,.06],mum:[0,0,0,0,.01,.22,.38,.25,.11,.03,0,0]};
 const CITIES=[["Arsikere",650,"inl"],["Bengaluru",970,"inl"],["Mysuru",785,"inl"],["Hubballi",840,"inl"],["Mangaluru",3500,"sw"],["Chennai",1400,"ne"],["Mumbai",2400,"mum"],["Delhi",790,"mum"],["Hyderabad",800,"inl"]];
+const costRates={tank_per_litre:8,filter_base:5000,filter_per_100m2:500,pipes_per_m2:80,civil_base:12000,civil_overflow_step:1500,labour_fraction:.25,annual_maintenance_fraction:.04};
 CITIES.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0]+" – "+c[1]+" mm";$('city').appendChild(o)});
+$('city').add(new Option("Use my current location…","location"));
+function applyPlatformConfig(config){
+  if(config?.rainfall_mm&&typeof config.rainfall_mm==='object'){
+    CITIES.forEach((city,index)=>{
+      if(Number.isFinite(Number(config.rainfall_mm[city[0]])))city[1]=Number(config.rainfall_mm[city[0]]);
+      const option=$('city').querySelector(`option[value="${index}"]`);
+      if(option)option.textContent=`${city[0]} – ${city[1]} mm`;
+      const comparison=$('compareCity').querySelector(`option[value="${index}"]`);
+      if(comparison)comparison.textContent=`${city[0]} – ${city[1]} mm`;
+    });
+  }
+  if(config?.cost_rates)Object.assign(costRates,config.cost_rates);
+  if(Array.isArray(config?.educational_content)){
+    const cards=[...document.querySelectorAll('#facts .cards .panel')];
+    config.educational_content.forEach((item,index)=>{
+      if(!cards[index])return;
+      const title=cards[index].querySelector('h3'),body=cards[index].querySelector('p');
+      if(title&&typeof item.title==='string')title.textContent=item.title;
+      if(body&&typeof item.body==='string')body.textContent=item.body;
+    });
+  }
+  if(typeof calc==='function')calc();
+}
+async function loadPublicConfig(){
+  try{applyPlatformConfig(await apiJson('/api/config'))}
+  catch(error){showStatus('rainQuality',`Managed rainfall/cost configuration unavailable: ${error.message}. Built-in estimates are being shown.`,true)}
+}
+loadPublicConfig();
+let locationRain=null,locationForecast=null,locationRequest=0,additionalRoofs=[],lastCalculation=null;
+const locationStatus=$('locationStatus');
+function dateOnly(date){return date.toISOString().slice(0,10)}
+function clearResults(){
+  ['score','yield','met','save','rec','cost','pay','dailyDemand','monthlyDemand','shortage','firstFlushLoss','filterLoss','netYield',
+    'rechargeVolume','infiltrationRate','rechargeDesign','tankCost','filterCost','pipeCost','civilCost','labourCost','maintenanceCost',
+    'netSavings','fiveYear','tenYear','roi','freshwaterReduced','utilization','energySaved','tankersAvoided','sustainabilityScore',
+    'comparisonYield','comparisonDiff'].forEach(id=>$(id).textContent='–');
+  $('verdict').textContent='';$('bar').style.width='0%';$('chart').replaceChildren();
+  $('tankPercent').textContent='–';$('tankBar').style.width='0%';$('recharge').textContent='–';$('afterCapture').textContent='–';$('afterDemand').textContent='–';
+  calculatedTankLevel=0;calculatedOverflow=0;target=0;lastCalculation=null;
+}
+async function fetchRainData(url,label){
+  const response=await fetch(url);
+  if(!response.ok)throw new Error(`${label} service returned HTTP ${response.status}.`);
+  return response.json();
+}
+function renderForecast(){
+  const days=$('forecastDays');
+  days.replaceChildren();
+  if(!locationForecast||$('city').value!=='location'){
+    $('rainNow').textContent='—';$('rainNextDay').textContent='—';$('forecastIntensity').textContent='—';
+    $('forecastSource').textContent='Forecast source: Open-Meteo. No forecast data loaded.';
+    return;
+  }
+  const current=locationForecast.current||{};
+  const daily=locationForecast.daily||{};
+  const hourly=locationForecast.hourly||{};
+  const dateTimes=Array.isArray(daily.time)?daily.time:[];
+  const dailyRain=Array.isArray(daily.precipitation_sum)?daily.precipitation_sum:[];
+  const probability=Array.isArray(daily.precipitation_probability_max)?daily.precipitation_probability_max:[];
+  const next24=(hourly.time||[]).slice(0,24).reduce((sum,_,i)=>sum+(Number(hourly.precipitation?.[i])||0),0);
+  const peak=Math.max(0,...(hourly.precipitation||[]).slice(0,24).map(value=>Number(value)||0));
+  $('rainNow').textContent=`${Number(current.precipitation||0).toFixed(1)} mm`;
+  $('rainNextDay').textContent=`${next24.toFixed(1)} mm`;
+  $('forecastIntensity').textContent=`${peak.toFixed(1)} mm/h`;
+  dateTimes.slice(0,7).forEach((date,index)=>{
+    const card=document.createElement('div');card.className='forecast-day';
+    const day=document.createElement('b');day.textContent=new Date(`${date}T12:00:00`).toLocaleDateString(undefined,{weekday:'short'});
+    const rain=document.createElement('span');rain.textContent=`${Number(dailyRain[index]||0).toFixed(1)} mm rain`;
+    const chance=document.createElement('span');chance.textContent=`${Number(probability[index]||0)}% rain chance`;
+    card.append(day,rain,chance);days.appendChild(card);
+  });
+  $('forecastSource').textContent=`Forecast source: Open-Meteo · retrieved ${new Date().toLocaleString()} · model forecast, not an official warning.`;
+  const heavy=Math.max(0,...dailyRain.slice(0,3).map(value=>Number(value)||0));
+  $('rainAlert').className='status-box'+(heavy>=50?' danger':heavy>=25?' warning':'');
+  $('rainAlert').textContent=heavy>=50?`Heavy-rain screening alert: forecast up to ${heavy.toFixed(0)} mm/day in the next 3 days. This is not an official warning.`
+    :locationRain?.annual<400?'Drought screening flag: recent annualized rainfall is below 400 mm. This is a simple heuristic, not an official drought classification.'
+    :'No heavy-rain screening threshold is currently crossed. Forecasts can change; monitor local official alerts.';
+}
+function renderSeasonality(shape){
+  const ranked=shape.map((value,index)=>({month:M[index],value})).sort((a,b)=>b.value-a.value).slice(0,3);
+  $('seasonalSummary').textContent=`Largest estimated rainfall months: ${ranked.map(item=>`${item.month} (${Math.round(item.value*100)}%)`).join(', ')}.`;
+}
+function annualRainfallForSelectedCity(){
+  if($('city').value==='location')return locationRain?.annual||0;
+  return CITIES[Number($('city').value)]?.[1]||0;
+}
+function roofSections(){
+  const main=[{area:Number($('area').value),coefficient:Number($('roof').value)}];
+  return main.concat(additionalRoofs.map(row=>({area:Number(row.querySelector('[data-roof-area]').value)||0,coefficient:Number(row.querySelector('[data-roof-coeff]').value)})));
+}
+function compareRainfall(){
+  const index=Number($('compareCity').value), city=CITIES[index];
+  if(!city||!lastCalculation){$('comparisonYield').textContent='—';$('comparisonDiff').textContent='—';return}
+  const effectiveArea=roofSections().reduce((sum,roof)=>sum+roof.area*roof.coefficient,0);
+  const estimate=effectiveArea*city[1];
+  const current=lastCalculation.results.gross_yield_l;
+  $('comparisonYield').textContent=fmt(estimate);
+  $('comparisonDiff').textContent=`${estimate>=current?'+':''}${fmt(estimate-current)} vs selected location`;
+}
+async function loadCurrentLocation(){
+  if(!navigator.geolocation){locationStatus.textContent='This browser does not support location access. Choose a city instead.';return}
+  const request=++locationRequest;
+  $('city').value='location';
+  locationRain=null;locationForecast=null;renderForecast();clearResults();
+  locationStatus.textContent='Requesting your location permission…';
+  $('useLocation').disabled=true;
+  try{
+    const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:300000}));
+    if(request!==locationRequest)return;
+    const {latitude,longitude}=position.coords;
+    locationStatus.textContent='Fetching rainfall near your location…';
+    const end=new Date();end.setUTCDate(end.getUTCDate()-5);
+    const start=new Date(end);start.setUTCDate(start.getUTCDate()-364);
+    const params=new URLSearchParams({
+      latitude:latitude.toFixed(4),longitude:longitude.toFixed(4),
+      start_date:dateOnly(start),end_date:dateOnly(end),
+      daily:'rain_sum',timezone:'auto'
+    });
+    const forecastParams=new URLSearchParams({
+      latitude:latitude.toFixed(4),longitude:longitude.toFixed(4),
+      current:'precipitation,rain,weather_code',
+      hourly:'precipitation,rain',
+      daily:'precipitation_sum,precipitation_probability_max,weather_code',
+      forecast_days:'7',timezone:'auto'
+    });
+    const [archiveResult,forecastResult]=await Promise.allSettled([
+      fetchRainData('https://archive-api.open-meteo.com/v1/archive?'+params.toString(),'Historical rainfall'),
+      fetchRainData('https://api.open-meteo.com/v1/forecast?'+forecastParams.toString(),'Forecast')
+    ]);
+    if(archiveResult.status==='rejected')throw archiveResult.reason;
+    const data=archiveResult.value;
+    if(forecastResult.status==='fulfilled')locationForecast=forecastResult.value;
+    const dates=data.daily?.time,rain=data.daily?.rain_sum;
+    if(!Array.isArray(dates)||!Array.isArray(rain)||dates.length!==rain.length)throw new Error('Rainfall data was missing or incomplete for this location.');
+    const monthly=Array(12).fill(0);let total=0,validDays=0;
+    for(let i=0;i<dates.length;i++){
+      const value=rain[i];
+      if(value===null||!Number.isFinite(Number(value)))continue;
+      const month=Number(dates[i].slice(5,7))-1;
+      if(month<0||month>11)continue;
+      const amount=Math.max(0,Number(value));monthly[month]+=amount;total+=amount;validDays++;
+    }
+    if(validDays<330)throw new Error('The rainfall service returned too few valid days for a reliable estimate.');
+    if(total<=0)throw new Error('No rainfall totals were available for the past year at this location.');
+    if(request!==locationRequest)return;
+    const shape=monthly.map(value=>value/total);
+    SH.location=shape;
+    locationRain={name:`My location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`,annual:total*365/validDays,shape,start:dates[0],end:dates[dates.length-1],validDays};
+    const option=$('city').querySelector('option[value="location"]');
+    option.textContent=`My location – ${Math.round(locationRain.annual).toLocaleString('en-IN')} mm/year`;
+    $('city').value='location';
+    locationStatus.textContent=`Estimated annual rainfall: ${Math.round(locationRain.annual).toLocaleString('en-IN')} mm, annualized from ${validDays} historical modeled daily values (${locationRain.start} to ${locationRain.end}). Source: Open-Meteo archive.`;
+    $('rainQuality').textContent=`Source: Open-Meteo historical model data · ${validDays}/365 valid daily values · annualized total; not a local rain-gauge measurement or climate normal.`;
+    renderForecast();
+    if(forecastResult.status==='rejected')$('forecastSource').textContent=`Forecast unavailable: ${forecastResult.reason instanceof Error?forecastResult.reason.message:'request failed'}`;
+    renderSeasonality(shape);
+    calc();
+  }catch(error){
+    if(request!==locationRequest)return;
+    const locationErrorCode=error&&typeof error==='object'&&'code' in error?error.code:null;
+    const message=locationErrorCode===1?'Location permission was denied. Allow location access in your browser settings or choose a city.'
+      :locationErrorCode===2?'Your location could not be determined. Try again or choose a city.'
+      :locationErrorCode===3?'Location request timed out. Try again or choose a city.'
+      :error instanceof Error?error.message:'Unable to fetch rainfall data for this location.';
+    locationStatus.textContent=message;
+    $('rainQuality').textContent=message;
+    $('rainAlert').textContent='Forecast unavailable until a location is selected.';
+    clearResults();
+  }finally{
+    if(request===locationRequest)$('useLocation').disabled=false;
+  }
+}
+$('useLocation').addEventListener('click',loadCurrentLocation);
+$('city').addEventListener('change',()=>{
+  if($('city').value==='location'){
+    if(!locationRain){loadCurrentLocation();return}
+    locationStatus.textContent=`Estimated annual rainfall: ${Math.round(locationRain.annual).toLocaleString('en-IN')} mm, based on recent historical data (${locationRain.start} to ${locationRain.end}). Source: Open-Meteo.`;
+    renderForecast();renderSeasonality(locationRain.shape);
+    calc();
+    return;
+  }
+  locationRequest++;
+  renderForecast();
+  $('useLocation').disabled=false;
+  locationStatus.textContent='Choose a city or use your location for recent rainfall data.';
+  $('rainAlert').textContent='Forecast unavailable until a location is selected.';
+  $('rainQuality').textContent='Preset-city estimates use a broad regional monthly pattern, not a local gauge or long-term climate normal.';
+  renderSeasonality(SH[CITIES[Number($('city').value)]?.[2]]||SH.inl);
+  calc();
+});
 const M=["J","F","M","A","M","J","J","A","S","O","N","D"],DM=[31,28,31,30,31,30,31,31,30,31,30,31];
 const fmt=n=>n>=1e5?(n/1e5).toFixed(1)+" lakh L":Math.round(n).toLocaleString("en-IN")+" L";
 const rs=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 let fill=0,target=0,areaScale=1,calculatedTankLevel=0,calculatedOverflow=0;
 function calc(){
-  const [,mm,sh]=CITIES[$('city').value],A=+$('area').value,C=+$('roof').value,P=+$('ppl').value,U=+$('use').value,T=+$('tank').value,price=+$('price').value;
+  let mm,sh;
+  if($('city').value==='location'){
+    if(!locationRain){clearResults();return}
+    mm=locationRain.annual;sh='location';
+  }else{
+    const selected=CITIES[Number($('city').value)];
+    if(!selected)return;
+    [,mm,sh]=selected;
+  }
+  const P=+$('ppl').value,U=+$('use').value,T=+$('tank').value,price=Math.max(0,+$('price').value||0);
+  const roofs=roofSections(),A=roofs.reduce((sum,item)=>sum+item.area,0);
+  const effectiveArea=roofs.reduce((sum,item)=>sum+item.area*item.coefficient,0);
   $('areaO').textContent=A+" m²";$('pplO').textContent=P;$('tankO').textContent=T.toLocaleString("en-IN")+" L";
-  const yr=A*mm*C, dem=P*U*365;
-  // monthly tank simulation (two passes so tank carries over a year)
-  let lvl=0,peakLvl=0,served=0,overflow=0,sim=[];
-  for(let pass=0;pass<2;pass++){served=0;peakLvl=0;overflow=0;sim=[];
-    for(let m=0;m<12;m++){const inflow=yr*SH[sh][m],d=P*U*DM[m];
-      const available=lvl+inflow;overflow+=Math.max(0,available-T);lvl=Math.min(T,available);peakLvl=Math.max(peakLvl,lvl);const s=Math.min(lvl,d);lvl-=s;served+=s;sim.push([inflow,d,lvl]);}}
-  const met=served/dem, save=served/1000*price;
-  // recommended tank: covers the longest dry stretch up to what's harvestable
-  const dryMonths=SH[sh].filter(x=>x<.03).length;
-  const rec=Math.min(Math.max(1000,Math.round(Math.min(yr*.45,P*U*30*Math.max(2,dryMonths*.7))/500)*500),30000);
-  const cost=15000+T*7+A*40, pay=save>0?cost/save:Infinity;
-  const score=Math.round(Math.min(100,met*70+Math.min(1,yr/dem)*20+(mm>600?10:mm/60)));
+  const grossYield=effectiveArea*mm,flushDepth=+$('firstFlush').value,eventCount=+$('rainEvents').value,filterEfficiency=+$('filterEfficiency').value/100;
+  const firstFlush=Math.min(grossYield,A*flushDepth*eventCount);
+  const afterFlush=Math.max(0,grossYield-firstFlush),filterLoss=afterFlush*(1-filterEfficiency),yr=afterFlush*filterEfficiency;
+  const dailyDemand=P*U,dem=dailyDemand*365,monthlyInflow=SH[sh].map(value=>yr*value),monthlyDemand=DM.map(days=>dailyDemand*days);
+  function simulate(capacity){
+    let level=0,yearServed=0,yearOverflow=0,peak=0,monthly=[];
+    for(let year=0;year<2;year++){
+      yearServed=0;yearOverflow=0;peak=0;monthly=[];
+      for(let month=0;month<12;month++){
+        const available=level+monthlyInflow[month];
+        yearOverflow+=Math.max(0,available-capacity);
+        level=Math.min(capacity,available);peak=Math.max(peak,level);
+        const used=Math.min(level,monthlyDemand[month]);level-=used;yearServed+=used;
+        monthly.push([monthlyInflow[month],monthlyDemand[month],level]);
+      }
+    }
+    return {served:yearServed,overflow:yearOverflow,peak,monthly};
+  }
+  const simulation=simulate(T),served=simulation.served,overflow=simulation.overflow,sim=simulation.monthly;
+  const met=dem?served/dem:0,save=served/1000*price;
+  const targetService=Math.min(dem*.75,yr*.85);
+  let rec=1000;
+  for(let capacity=1000;capacity<=30000;capacity+=500){if(simulate(capacity).served>=targetService){rec=capacity;break}rec=capacity}
+  const tankCost=T*costRates.tank_per_litre,filterCost=costRates.filter_base+Math.ceil(A/100)*costRates.filter_per_100m2,pipeCost=A*costRates.pipes_per_m2,civilCost=costRates.civil_base+Math.min(30000,Math.ceil(overflow/10000)*costRates.civil_overflow_step);
+  const materials=tankCost+filterCost+pipeCost+civilCost,labourCost=materials*costRates.labour_fraction,cost=materials+labourCost;
+  const maintenance=cost*costRates.annual_maintenance_fraction,netAnnual=save-maintenance,pay=netAnnual>0?cost/netAnnual:Infinity;
+  const fiveYear=netAnnual*5-cost,tenYear=netAnnual*10-cost,roi=cost>0?(tenYear/cost)*100:0;
+  const score=Math.round(Math.max(0,Math.min(100,met*100)));
   $('score').textContent=score+"/100";$('bar').style.width=score+"%";
   $('verdict').textContent=score>=75?"Strong case. Your roof can carry a large share of your water use.":score>=50?"Worth doing. A bigger tank or larger catchment would help.":"Limited. Pair it with a recharge pit and low-flow fixtures.";
   $('yield').textContent=fmt(yr);$('met').textContent=Math.round(met*100)+"%";$('save').textContent=rs(save);$('rec').textContent=fmt(rec);$('cost').textContent=rs(cost);
@@ -348,15 +837,318 @@ function calc(){
   const dl=sim.map((s,i)=>`${28+i*42},${160-s[1]/mx*140}`).join(" ");
   g+=`<polyline points="${dl}" fill="none" stroke="#e0885f" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   $('chart').innerHTML=g;
-  calculatedTankLevel=peakLvl;calculatedOverflow=overflow;
-  target=Math.max(0,Math.min(1,peakLvl/T));areaScale=.7+A/400*.9;
+  calculatedTankLevel=simulation.peak;calculatedOverflow=overflow;
+  target=Math.max(0,Math.min(1,simulation.peak/T));areaScale=.7+A/400*.9;
   $('tankPercent').textContent=Math.round(target*100)+"%";$('tankBar').style.width=(target*100)+"%";
-  $('flowRate').textContent=Math.round(A*C*+$('intensity').value).toLocaleString("en-IN")+" L/h";
+  $('flowRate').textContent=Math.round(effectiveArea*+$('intensity').value).toLocaleString("en-IN")+" L/h";
   $('recharge').textContent=fmt(overflow);
-  $('beforeCapture').textContent="0 L/year stored";$('beforeDemand').textContent="0% of demand served";
+  $('beforeCapture').textContent="0 L/year stored";$('beforeDemand').textContent="100% external water before harvesting";
   $('afterCapture').textContent=fmt(served)+" used / year";$('afterDemand').textContent=fmt(yr)+" potential yield · "+Math.round(met*100)+" demand met";
+  $('dailyDemand').textContent=fmt(dailyDemand);$('monthlyDemand').textContent=fmt(dem/12);$('shortage').textContent=fmt(Math.max(0,dem-served));
+  $('firstFlushO').textContent=flushDepth+" mm";$('rainEventsO').textContent=eventCount;$('filterEfficiencyO').textContent=Math.round(filterEfficiency*100)+"%";
+  $('firstFlushLoss').textContent=fmt(firstFlush);$('filterLoss').textContent=fmt(filterLoss);$('netYield').textContent=fmt(yr);
+  $('rechargeVolume').textContent=fmt(overflow);
+  const soils={clay:{range:'1–5 mm/h',text:'Low permeability: prefer a shallow, maintainable recharge trench or lined detention with a tested outlet; avoid unverified deep injection.'},loam:{range:'5–20 mm/h',text:'Moderate permeability: a silt-trapped recharge pit or trench may be suitable after percolation testing.'},sand:{range:'20–60 mm/h',text:'High permeability: a filtered pit or trench may be suitable; protect nearby wells from contamination.'},gravel:{range:'60–120 mm/h',text:'Very high permeability: a recharge well is only a candidate after hydrogeological assessment and local approval.'}};
+  const soil=soils[$('soil').value]||soils.loam;
+  $('infiltrationRate').textContent=soil.range;$('soilGuidance').textContent=soil.text;
+  $('rechargeDesign').textContent=overflow<1000?'No meaningful overflow in this simulation':$('soil').value==='gravel'?'Assess a recharge well':overflow>20000?'Filter + recharge trench / multiple pits':'Silt trap + recharge pit';
+  $('tankCost').textContent=rs(tankCost);$('filterCost').textContent=rs(filterCost);$('pipeCost').textContent=rs(pipeCost);$('civilCost').textContent=rs(civilCost);
+  $('labourCost').textContent=rs(labourCost);$('maintenanceCost').textContent=rs(maintenance);
+  $('netSavings').textContent=rs(netAnnual);$('fiveYear').textContent=rs(fiveYear);$('tenYear').textContent=rs(tenYear);$('roi').textContent=`${roi.toFixed(0)}%`;
+  $('freshwaterReduced').textContent=fmt(served);$('utilization').textContent=`${yr?Math.round(served/yr*100):0}%`;
+  $('energySaved').textContent=`${(served*.0005).toFixed(1)} kWh`;$('tankersAvoided').textContent=(served/10000).toFixed(1);$('sustainabilityScore').textContent=score+"/100";
+  const rainfall=annualRainfallForSelectedCity();
+  lastCalculation={
+    inputs:{city:$('city').selectedOptions[0]?.textContent||'Unknown',annual_rainfall_mm:rainfall,monthly_rainfall_shape:[...SH[sh]],rainfall_start:locationRain?.start||'',rainfall_end:locationRain?.end||'',rainfall_valid_days:locationRain?.validDays||0,roof_sections:roofs,household_people:P,nonpotable_litres_per_person_per_day:U,tank_capacity_l:T,first_flush_mm_per_event:flushDepth,rain_events_per_year:eventCount,filter_efficiency_percent:filterEfficiency*100,tanker_price_per_1000_l:price,soil:$('soil').value},
+    results:{gross_yield_l:grossYield,first_flush_loss_l:firstFlush,filter_loss_l:filterLoss,harvestable_l:yr,daily_demand_l:dailyDemand,annual_demand_l:dem,annual_served_l:served,unmet_demand_l:Math.max(0,dem-served),demand_met_percent:met*100,tank_recommendation_l:rec,overflow_for_recharge_l:overflow,installation_cost_inr:cost,annual_saving_inr:save,annual_maintenance_inr:maintenance,net_annual_benefit_inr:netAnnual,five_year_net_inr:fiveYear,ten_year_net_inr:tenYear,ten_year_roi_percent:roi,energy_saved_kwh:served*.0005,tanker_load_equivalents_avoided:served/10000,monthly_breakdown:M.map((month,index)=>({month,rainfall_mm:mm*SH[sh][index],capture_l:sim[index][0],demand_l:sim[index][1],tank_remaining_l:sim[index][2]})),payback_years:Number.isFinite(pay)?pay:null,score}
+  };
+  compareRainfall();
 }
-['city','area','roof','ppl','use','tank','price'].forEach(id=>$(id).addEventListener('input',calc));
+function addRoofSection(areaValue=60,coefficientValue='0.88'){
+  if(additionalRoofs.length>=5)return;
+  const row=document.createElement('div');row.className='roof-row';
+  const area=document.createElement('input');area.type='number';area.min='1';area.max='10000';area.value=String(areaValue);area.dataset.roofArea='';area.setAttribute('aria-label','Additional roof section area in square metres');
+  const material=document.createElement('select');material.dataset.roofCoeff='';material.setAttribute('aria-label','Additional roof section material');
+  [['0.88','Concrete / tiles'],['0.8','Metal sheet'],['0.6','Thatch / mud'],['0.75','Other / mixed']].forEach(([value,label])=>material.add(new Option(label,value)));
+  material.value=String(coefficientValue);
+  const remove=document.createElement('button');remove.type='button';remove.className='btn ghost';remove.textContent='Remove';remove.setAttribute('aria-label','Remove roof section');
+  remove.addEventListener('click',()=>{additionalRoofs=additionalRoofs.filter(item=>item!==row);row.remove();calc()});
+  area.addEventListener('input',calc);material.addEventListener('change',calc);row.append(area,material,remove);
+  $('roofSections').appendChild(row);additionalRoofs.push(row);calc();
+}
+$('addRoof').addEventListener('click',addRoofSection);
+['area','roof','ppl','use','tank','price','firstFlush','rainEvents','filterEfficiency','soil'].forEach(id=>$(id).addEventListener('input',calc));
+$('soil').addEventListener('change',calc);$('compareCity').addEventListener('change',compareRainfall);
+renderSeasonality(SH.inl);renderForecast();
+function showStatus(id,message,error=false){
+  const element=$(id);element.textContent=message;element.classList.toggle('danger',error);
+}
+function setProjectOptions(projects){
+  const select=$('projectSelect'),selected=select.value;
+  select.replaceChildren(new Option('Select a project',''));
+  projects.forEach(project=>select.add(new Option(project.name,project.id)));
+  if(projects.some(project=>project.id===selected))select.value=selected;
+  for(const id of ['compareProjectA','compareProjectB']){
+    const comparison=$(id),previous=comparison.value;
+    comparison.replaceChildren(new Option('Select',''));
+    projects.forEach(project=>comparison.add(new Option(project.name,project.id)));
+    if(projects.some(project=>project.id===previous))comparison.value=previous;
+  }
+}
+async function loadProjects(){
+  const data=await apiJson('/api/projects');
+  setProjectOptions(data.projects);
+  return data.projects;
+}
+async function loadHistory(){
+  const data=await apiJson('/api/history');
+  const list=$('historyList');list.replaceChildren();
+  $('historyConservation').textContent=fmt(data.history.reduce((sum,item)=>sum+(Number(item.results.annual_served_l)||0),0));
+  if(!data.history.length){list.textContent='No saved calculations yet.';return}
+  data.history.slice(0,8).forEach(item=>{
+    const entry=document.createElement('div');entry.className='forecast-day';
+    const title=document.createElement('b');title.textContent=item.project_name||'Standalone calculation';
+    const summary=document.createElement('span');summary.textContent=`${item.results.harvestable_l?fmt(item.results.harvestable_l):'—'} potential · ${Math.round(item.results.demand_met_percent||0)}% demand met`;
+    const date=document.createElement('span');date.textContent=new Date(item.created_at).toLocaleString();
+    entry.append(title,summary,date);list.appendChild(entry);
+  });
+}
+async function loadReminders(){
+  const data=await apiJson('/api/reminders');
+  const list=$('reminderList');list.replaceChildren();
+  if(!data.reminders.length){list.textContent='No maintenance reminders set.';return}
+  data.reminders.forEach(item=>{
+    const row=document.createElement('div');row.className='forecast-day';
+    const title=document.createElement('b');title.textContent=item.title;
+    const due=document.createElement('span');due.textContent=`Due ${item.due_date}${item.completed_at?' · completed':''}`;
+    row.append(title,due);
+    if(!item.completed_at){
+      const done=document.createElement('button');done.type='button';done.className='btn ghost';done.textContent='Mark done';
+      done.addEventListener('click',async()=>{try{await apiJson(`/api/reminders/${encodeURIComponent(item.id)}`,{method:'PATCH',body:{completed:true}});await loadReminders()}catch(error){showStatus('profileStatus',error.message,true)}});
+      row.append(done);
+    }
+    list.appendChild(row);
+  });
+}
+async function loadAdminPanel(){
+  const panel=$('adminPanel');
+  if(currentUser?.role==='admin'){
+    panel.hidden=false;$('adminClaimForm').hidden=true;
+    try{
+      const config=await apiJson('/api/admin/config');
+      $('adminConfig').value=JSON.stringify(config,null,2);$('adminConfigForm').hidden=false;
+      const overview=await apiJson('/api/admin/overview');
+      $('adminStats').replaceChildren();
+      Object.entries(overview).forEach(([label,value])=>{
+        const stat=document.createElement('div');stat.className='stat';
+        const number=document.createElement('b');number.textContent=Number(value).toLocaleString();
+        const name=document.createElement('span');name.textContent=label;
+        stat.append(number,name);$('adminStats').appendChild(stat);
+      });
+      const data=await apiJson('/api/admin/users'),users=$('adminUsers');users.replaceChildren();
+      data.users.forEach(user=>{
+        const row=document.createElement('div');row.className='forecast-day';
+        const title=document.createElement('b');title.textContent=`${user.username} · ${user.email} · ${user.role}`;
+        const status=document.createElement('span');status.textContent=user.disabled_at?'Disabled':'Active';
+        row.append(title,status);
+        if(user.role!=='admin'){
+          const button=document.createElement('button');button.type='button';button.className='btn ghost';button.textContent=user.disabled_at?'Enable':'Disable';
+          button.addEventListener('click',async()=>{try{await apiJson(`/api/admin/users/${encodeURIComponent(user.id)}`,{method:'PATCH',body:{disabled:!user.disabled_at}});await loadAdminPanel()}catch(error){showStatus('adminMessage',error.message,true)}});
+          row.append(button);
+        }
+        users.appendChild(row);
+      });
+      showStatus('adminMessage','Admin controls are active. User changes are recorded in the audit log.');
+    }catch(error){showStatus('adminMessage',error.message,true)}
+    return;
+  }
+  try{
+    const status=await apiJson('/api/admin/status');
+    panel.hidden=status.admin_configured;
+    if(!status.admin_configured)showStatus('adminMessage','No administrator is configured. The first signed-in user may claim admin with the operator-provided bootstrap token.');
+  }catch(error){panel.hidden=true;showStatus('profileStatus',error.message,true)}
+}
+async function loadDashboard(){
+  $('profileName').value=currentUser?.display_name||currentUser?.username||'';
+  $('profileLocale').value=currentUser?.locale||'en';
+  $('reminderDate').value=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+  try{
+    const data=await apiJson('/api/me');currentUser=data.user;
+    $('accountName').textContent='Signed in as '+(currentUser.display_name||currentUser.username);
+    $('profileName').value=currentUser.display_name||currentUser.username;
+    $('profileLocale').value=currentUser.locale||'en';
+    await Promise.all([loadProjects(),loadHistory(),loadReminders()]);
+    await loadAdminPanel();
+  }catch(error){showStatus('projectStatus',error.message,true)}
+}
+$('accountDashboardBtn').addEventListener('click',()=>{
+  $('dashboard').hidden=!$('dashboard').hidden;
+  if(!$('dashboard').hidden){loadDashboard();$('dashboard').scrollIntoView({behavior:'smooth'})}
+});
+$('profileForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  try{
+    const data=await apiJson('/api/me',{method:'PATCH',body:{display_name:$('profileName').value.trim(),locale:$('profileLocale').value}});
+    currentUser=data.user;$('accountName').textContent='Signed in as '+(currentUser.display_name||currentUser.username);
+    showStatus('profileStatus','Profile saved.');
+  }catch(error){showStatus('profileStatus',error.message,true)}
+});
+$('projectForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!lastCalculation){showStatus('projectStatus','Complete a calculation before saving this property.',true);return}
+  try{
+    const data=await apiJson('/api/projects',{method:'POST',body:{name:$('projectName').value.trim(),data:{calculation:lastCalculation}}});
+    const projects=await loadProjects();$('projectSelect').value=data.project.id;
+    showStatus('projectStatus',`Saved ${data.project.name}. ${projects.length} project(s) in your account.`);
+  }catch(error){showStatus('projectStatus',error.message,true)}
+});
+$('loadProject').addEventListener('click',async()=>{
+  try{
+    const id=$('projectSelect').value;
+    if(!id)throw new Error('Choose a saved project first.');
+    const {projects}=await apiJson('/api/projects'),project=projects.find(item=>item.id===id);
+    if(!project)throw new Error('Project not found.');
+    const inputs=project.data.calculation?.inputs;
+    if(!inputs)throw new Error('This saved project does not contain calculator inputs.');
+    $('area').value=inputs.roof_sections?.[0]?.area||120;$('roof').value=String(inputs.roof_sections?.[0]?.coefficient||.88);
+    additionalRoofs=[];$('roofSections').replaceChildren();
+    (inputs.roof_sections||[]).slice(1).forEach(roof=>addRoofSection(roof.area,roof.coefficient));
+    $('ppl').value=inputs.household_people||4;$('use').value=String(inputs.nonpotable_litres_per_person_per_day||55);
+    $('tank').value=inputs.tank_capacity_l||6000;$('price').value=inputs.tanker_price_per_1000_l||150;
+    $('firstFlush').value=inputs.first_flush_mm_per_event??1;$('rainEvents').value=inputs.rain_events_per_year||20;
+    $('filterEfficiency').value=inputs.filter_efficiency_percent||90;$('soil').value=inputs.soil||'loam';
+    if(inputs.monthly_rainfall_shape&&inputs.annual_rainfall_mm){
+      locationRain={annual:inputs.annual_rainfall_mm,shape:inputs.monthly_rainfall_shape,start:inputs.rainfall_start||'',end:inputs.rainfall_end||'',validDays:inputs.rainfall_valid_days||0};
+      SH.location=locationRain.shape;$('city').value='location';renderSeasonality(locationRain.shape);
+    }else{
+      const index=CITIES.findIndex(city=>inputs.city?.startsWith(city[0]+' '));
+      if(index>=0)$('city').value=String(index);
+    }
+    calc();$('feasibility').scrollIntoView({behavior:'smooth'});
+    showStatus('projectStatus',`Loaded ${project.name}.`);
+  }catch(error){showStatus('projectStatus',error.message,true)}
+});
+$('compareProjects').addEventListener('click',async()=>{
+  try{
+    const ids=[$('compareProjectA').value,$('compareProjectB').value];
+    if(!ids[0]||!ids[1]||ids[0]===ids[1])throw new Error('Choose two different saved properties.');
+    const {projects}=await apiJson('/api/projects');
+    const selected=ids.map(id=>projects.find(project=>project.id===id));
+    if(selected.some(project=>!project))throw new Error('A selected property is no longer available.');
+    const summaries=selected.map(project=>{
+      const results=project.data.calculation?.results||{};
+      return `${project.name}: ${fmt(Number(results.harvestable_l)||0)} potential, ${fmt(Number(results.annual_served_l)||0)} used, ${Math.round(Number(results.demand_met_percent)||0)}% demand met, ${rs(Number(results.installation_cost_inr)||0)} estimated setup`;
+    });
+    showStatus('projectComparison',summaries.join(' · '));
+  }catch(error){showStatus('projectComparison',error.message,true)}
+});
+$('deleteProject').addEventListener('click',async()=>{
+  try{
+    const id=$('projectSelect').value;if(!id)throw new Error('Choose a saved project first.');
+    await apiJson(`/api/projects/${encodeURIComponent(id)}`,{method:'DELETE'});await loadProjects();
+    showStatus('projectStatus','Project deleted.');
+  }catch(error){showStatus('projectStatus',error.message,true)}
+});
+$('reminderForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  try{
+    await apiJson('/api/reminders',{method:'POST',body:{title:$('reminderTitle').value.trim(),due_date:$('reminderDate').value,project_id:$('projectSelect').value||null}});
+    $('reminderTitle').value='';await loadReminders();showStatus('profileStatus','Maintenance reminder saved.');
+  }catch(error){showStatus('profileStatus',error.message,true)}
+});
+$('adminClaimForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  try{
+    await apiJson('/api/admin/claim',{method:'POST',body:{token:$('adminToken').value}});
+    currentUser.role='admin';$('adminToken').value='';await loadAdminPanel();
+  }catch(error){showStatus('adminMessage',error.message,true)}
+});
+$('adminConfigForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  try{
+    const config=JSON.parse($('adminConfig').value);
+    const saved=await apiJson('/api/admin/config',{method:'PUT',body:config});
+    applyPlatformConfig(saved);showStatus('adminMessage','Rainfall, cost and education configuration saved. New calculations will use the updated data.');
+  }catch(error){showStatus('adminMessage',error instanceof Error?error.message:'Configuration must be valid JSON.',true)}
+});
+$('saveCalculation').addEventListener('click',async()=>{
+  if(!lastCalculation){showStatus('reportStatus','No completed calculation to save.',true);return}
+  try{
+    const id=$('projectSelect').value||null;
+    await apiJson('/api/history',{method:'POST',body:{project_id:id,inputs:lastCalculation.inputs,results:lastCalculation.results}});
+    await loadHistory();showStatus('reportStatus','Calculation saved to your private history.');
+  }catch(error){showStatus('reportStatus',error.message,true)}
+});
+function csvCell(value){return '"'+String(value??'').replace(/"/g,'""')+'"'}
+$('exportCsv').addEventListener('click',()=>{
+  if(!lastCalculation){showStatus('reportStatus','No completed calculation to export.',true);return}
+  const rows=[['Section','Metric','Value']];
+  Object.entries(lastCalculation.inputs).forEach(([key,value])=>rows.push(['Inputs',key,typeof value==='object'?JSON.stringify(value):value]));
+  Object.entries(lastCalculation.results).forEach(([key,value])=>rows.push(['Results',key,value]));
+  const blob=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='rainwise-feasibility.csv';link.click();URL.revokeObjectURL(link.href);
+  showStatus('reportStatus','CSV export downloaded.');
+});
+$('downloadReport').addEventListener('click',async()=>{
+  if(!lastCalculation){showStatus('reportStatus','No completed calculation to include in a report.',true);return}
+  try{
+    const response=await apiRequest('/api/reports/feasibility.pdf',{method:'POST',body:{title:'RainWise feasibility report',project_name:$('projectName').value||'Rainwater project',inputs:lastCalculation.inputs,results:lastCalculation.results}});
+    const blob=await response.blob(),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='rainwise-feasibility.pdf';link.click();URL.revokeObjectURL(link.href);
+    showStatus('reportStatus','PDF report downloaded.');
+  }catch(error){showStatus('reportStatus',error.message,true)}
+});
+$('shareReport').addEventListener('click',async()=>{
+  if(!lastCalculation){showStatus('reportStatus','No completed calculation to share.',true);return}
+  const text=`RainWise: ${$('yield').textContent} harvestable/year, ${$('met').textContent} of modeled demand met, ${$('cost').textContent} estimated setup cost. These are screening estimates, not a site survey.`;
+  try{
+    if(navigator.share)await navigator.share({title:'RainWise feasibility summary',text});
+    else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+    else throw new Error('Sharing is unavailable in this browser.');
+    showStatus('reportStatus','Feasibility summary shared or copied.');
+  }catch(error){
+    if(error?.name==='AbortError')return;
+    showStatus('reportStatus',error instanceof Error?error.message:'Unable to share this report.',true);
+  }
+});
+$('assistantForm').addEventListener('submit',async event=>{
+  event.preventDefault();showStatus('assistantStatus','Asking the configured RainWise AI provider…');
+  $('assistantAnswer').textContent='';
+  try{
+    const data=await apiJson('/api/assistant',{method:'POST',body:{message:$('assistantQuestion').value.trim(),locale:$('assistantLanguage').value,project_summary:lastCalculation?.results||null}});
+    $('assistantAnswer').textContent=data.answer;showStatus('assistantStatus',`AI response from ${data.provider}. Verify important advice locally.`);
+  }catch(error){showStatus('assistantStatus',error.message,true)}
+});
+$('roofScanForm').addEventListener('submit',async event=>{
+  event.preventDefault();showStatus('roofScanStatus','');
+  $('applyRoofEstimate').hidden=true;pendingRoofArea=null;
+  const file=$('roofImage').files?.[0];
+  if(!file){showStatus('roofScanStatus','Choose an image first.',true);return}
+  if(file.size>8*1024*1024){showStatus('roofScanStatus','The image must be 8 MB or smaller.',true);return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){showStatus('roofScanStatus','Use a JPEG, PNG or WebP image.',true);return}
+  if(!$('roofConsent').checked){showStatus('roofScanStatus','Consent is required before sending this image to the configured AI provider.',true);return}
+  try{
+    showStatus('roofScanStatus','Uploading the image for one-time analysis…');
+    const imageData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
+    const data=await apiJson('/api/roof/analyze',{method:'POST',body:{image_data:imageData,locale:$('assistantLanguage').value}});
+    $('roofScanResult').textContent=data.analysis;showStatus('roofScanStatus','Analysis complete. Verify roof area, materials and obstructions with an on-site survey.');
+    try{
+      const structured=JSON.parse(data.analysis.replace(/^```(?:json)?\s*|\s*```$/g,''));
+      const estimated=Number(structured.approximate_area_m2);
+      if(Number.isFinite(estimated)&&estimated>=30&&estimated<=400){
+        pendingRoofArea=Math.round(estimated);$('applyRoofEstimate').hidden=false;
+        $('applyRoofEstimate').textContent=`Use estimated area (${pendingRoofArea} m²) in calculator`;
+      }
+    }catch(error){
+      showStatus('roofScanStatus','Analysis returned but its area estimate was not structured. Review the observations above and enter measured roof area manually.');
+    }
+  }catch(error){showStatus('roofScanStatus',error.message,true)}
+});
+let pendingRoofArea=null;
+$('applyRoofEstimate').addEventListener('click',()=>{
+  if(pendingRoofArea===null)return;
+  $('area').value=String(pendingRoofArea);calc();$('feasibility').scrollIntoView({behavior:'smooth'});
+  showStatus('reportStatus','AI roof area estimate applied. Verify it with measured dimensions.');
+});
 // ---------- 3D ----------
 const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -602,7 +1394,7 @@ let rainOn=true,boost=0,rainIntensity=50,stormStarted=performance.now(),flowCloc
 const intensityInput=$('intensity');
 function setRainIntensity(value){
   rainIntensity=Number(value);$('intensityO').textContent=rainIntensity+" mm/h";
-  $('flowRate').textContent=Math.round(+$('area').value*+$('roof').value*rainIntensity).toLocaleString("en-IN")+" L/h";
+  $('flowRate').textContent=Math.round(roofSections().reduce((sum,item)=>sum+item.area*item.coefficient,0)*rainIntensity).toLocaleString("en-IN")+" L/h";
   rain.visible=rainOn&&rainIntensity>0;
 }
 intensityInput.addEventListener('input',()=>setRainIntensity(intensityInput.value));
